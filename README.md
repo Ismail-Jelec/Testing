@@ -4,39 +4,56 @@ En liten startpunkt för kursprojektet i **Test, integration, leverans**. C#/.NE
 
 ## Kom igång
 
-Du behöver .NET 10 SDK och MySQL 8.0.16 eller senare (exempelvis MySQL 8.4).
+Du behöver .NET 10 SDK. Gruppen använder skolans MySQL-databas `user06` (tabellerna är redan skapade med `Database/script.sql`).
 
-1. Klona repositoryt och gå till projektmappen.
-2. Kör `Database/script.sql` i din SQL-klient. Skriptet skapar databas och tabeller utan att radera befintlig data.
-3. Skapa ett separat databaskonto. Kör med ett administratörskonto och välj ett eget lösenord:
-
-```sql
-CREATE USER 'auctionuser'@'localhost' IDENTIFIED BY 'byt-till-eget-losenord';
-GRANT SELECT, INSERT, UPDATE, DELETE ON simple_auctions.* TO 'auctionuser'@'localhost';
-```
-
-Anpassa host om MySQL körs i exempelvis Docker.
-
-4. Konfigurera lokal anslutning från projektmappen:
+1. Klona repositoryt.
+2. Spara anslutningen lokalt med user-secrets (lösenordet får aldrig checkas in):
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:AuctionDatabase" "Server=localhost;Port=3306;Database=simple_auctions;User ID=auctionuser;Password=byt-till-eget-losenord;"
+cd SimpleAuctions
+dotnet user-secrets set "ConnectionStrings:AuctionDatabase" "Server=77.42.0.155;Port=3366;Database=user06;User ID=user06;Password=<lösenord från läraren>;"
 dotnet run
 ```
 
-API:et kör på `http://localhost:5000` med den medföljande utvecklingsprofilen. Konfiguration kan också ges med miljövariabeln `ConnectionStrings__AuctionDatabase`. Inga riktiga anslutningsuppgifter ska checkas in.
+API:et kör på `http://localhost:5000`. Konfiguration kan också ges med miljövariabeln `ConnectionStrings__AuctionDatabase`.
+
+## Tester
+
+Från repots rotmapp:
+
+| Testtyp | Projekt/fil | Kommando | Kräver |
+| --- | --- | --- | --- |
+| Enhetstester (xUnit + NSubstitute) | `SimpleAuctions.UnitTests` | `dotnet test SimpleAuctions.UnitTests` | Ingenting |
+| Integrationstester (xUnit + MySQL) | `SimpleAuctions.IntegrationTests` | `dotnet test SimpleAuctions.IntegrationTests` | En testdatabas, se nedan |
+| API-tester (Postman/Newman) | `postman/auktions-api.postman_collection.json` | `newman run postman/auktions-api.postman_collection.json --folder "1. Happy path"` | API igång |
+
+`dotnet test` utan argument kör både enhets- och integrationstester.
+
+**Testdatabas:** integrationstesterna skapar och återställer en separat databas vars namn måste sluta på `_test`. Standard är lokal Docker-MySQL (`localhost:3306`, `root`/`root`, databas `simple_auctions_test`). För gruppens testdatabas på skolans server:
+
+```bash
+export TEST_DB_CONNECTION="Server=77.42.0.155;Port=3366;Database=user06_test;User ID=user06;Password=<lösenord>;"
+dotnet test SimpleAuctions.IntegrationTests
+```
+
+**CI:** `.github/workflows/ci.yml` körs vid push och pull request mot `main`. Den bygger, kör enhets-, integrations- och API-tester mot en MySQL-container och laddar upp testresultaten som artefakten `testresultat`.
 
 ## Struktur
 
 | Del | Ansvar |
 | --- | --- |
-| `Program.cs` | Konfiguration, DI, session och registrering av endpoints |
-| `Models/` | User, Auction och Bid som records |
-| `DTOs/` | Data in till API:et och användarsvar utan lösenordshash |
-| `Endpoints/` | HTTP, session, grundvalidering och svar |
-| `Repositories/` | Parameteriserad SQL och mappning från MySQL |
-| `Rules/BidRules.cs` | Budregler som kan testas utan databas |
+| `SimpleAuctions/Program.cs` | Konfiguration, DI, session och registrering av endpoints |
+| `SimpleAuctions/Models/` | User, Auction och Bid som records |
+| `SimpleAuctions/DTOs/` | Data in till API:et och användarsvar utan lösenordshash |
+| `SimpleAuctions/Endpoints/` | HTTP, session, grundvalidering och svar |
+| `SimpleAuctions/Repositories/` | Parameteriserad SQL och mappning från MySQL |
+| `SimpleAuctions/Rules/BidRules.cs` | Budregler som kan testas utan databas |
 | `Database/script.sql` | Databas och tre tabeller |
+| `SimpleAuctions.UnitTests/` | Enhetstester (xUnit, NSubstitute) |
+| `SimpleAuctions.IntegrationTests/` | Integrationstester mot testdatabas |
+| `postman/` | Postman-collection för manuella och automatiserade API-tester |
+| `docs/` | Regler, testplan, observationer, testmanus, arbetsfördelning |
+| `.github/workflows/ci.yml` | CI-pipeline |
 
 En budläggning går från endpoint till BidRepository, som kontrollerar att auktionen finns, anropar `BidRules.Validate(amount)` och sparar budet. Budreglerna är avsiktligt ofullständiga: studenterna ska undersöka och vidareutveckla dem.
 
