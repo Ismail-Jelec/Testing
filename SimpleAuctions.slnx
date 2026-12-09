@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SimpleAuctions.IntegrationTests/SimpleAuctions.IntegrationTests.csproj" />
+  <Project Path="SimpleAuctions.UnitTests/SimpleAuctions.UnitTests.csproj" />
+  <Project Path="SimpleAuctions/SimpleAuctions.csproj" />
+</Solution>

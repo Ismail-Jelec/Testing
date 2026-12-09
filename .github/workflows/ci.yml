@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      # Testmiljöns databas i CI-containern – inga riktiga hemligheter.
+      TEST_DB_CONNECTION: "Server=127.0.0.1;Port=3306;Database=simple_auctions_test;User ID=root;Password=root;"
+      ConnectionStrings__AuctionDatabase: "Server=127.0.0.1;Port=3306;Database=user06;User ID=root;Password=root;"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Enhetstester
+        run: >-
+          dotnet test SimpleAuctions.UnitTests --no-build --configuration Release
+          --logger "trx;LogFileName=unit-tests.trx" --results-directory test-results
+
+      - name: Integrationstester
+        run: >-
+          dotnet test SimpleAuctions.IntegrationTests --no-build --configuration Release
+          --logger "trx;LogFileName=integration-tests.trx" --results-directory test-results
+
+      - name: Förbered databas för API-tester
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS user06;"
+          mysql -h 127.0.0.1 -uroot -proot < Database/script.sql
+
+      - name: Starta API
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://localhost:5000
+        run: |
+          dotnet run --project SimpleAuctions --no-build --configuration Release --no-launch-profile > api.log 2>&1 &
+          curl --silent --retry 30 --retry-connrefused --retry-delay 1 http://localhost:5000/
+
+      - name: API-tester (Postman/Newman)
+        run: |
+          npm install --global newman
+          newman run postman/auktions-api.postman_collection.json \
+            --folder "1. Happy path" \
+            --reporters cli,junit \
+            --reporter-junit-export test-results/api-tests.xml
+
+      - name: Ladda upp testresultat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testresultat
+          path: |
+            test-results/
+            api.log
