@@ -67,8 +67,8 @@ jobs:
       - name: API-tester (Postman/Newman)
         run: |
           npm install --global newman
-          newman run postman/auktions-api.postman_collection.json \
-            --folder "1. Happy path" \
+          newman run postman/SimpleAuctions.postman_collection.json \
+            --folder "1 Happy path (kör i ordning)" \
             --reporters cli,junit \
             --reporter-junit-export test-results/api-tests.xml
 
