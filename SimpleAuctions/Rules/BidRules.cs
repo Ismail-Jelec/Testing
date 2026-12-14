@@ -22,4 +22,13 @@ public static class BidRules
 
         return null;
     }
+
+    // Regel B2 + B4: högre än högsta bud, och säljaren får inte buda på sin egen auktion.
+    public static string? Validate(decimal amount, decimal? highestBid, int sellerId, int buyerId)
+    {
+        if (buyerId == sellerId)
+            return "Seller cannot bid on their own auction.";
+
+        return Validate(amount, highestBid);
+    }
 }
