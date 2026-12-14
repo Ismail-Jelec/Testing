@@ -2,8 +2,11 @@ namespace SimpleAuctions.Rules;
 
 public static class BidRules
 {
+    // Regel B3: positivt belopp med högst två decimaler.
     public static string? Validate(decimal amount)
     {
+        if (amount <= 0)
+            return "Amount must be greater than zero.";
         if (decimal.Round(amount, 2) != amount)
             return "Amount must have at most two decimal places.";
         return null;
@@ -30,5 +33,15 @@ public static class BidRules
             return "Seller cannot bid on their own auction.";
 
         return Validate(amount, highestBid);
+    }
+
+    // Regel B5 + B6: inga bud exakt vid eller efter sluttiden. Kör därefter B2, B3 och B4.
+    public static string? Validate(decimal amount, decimal? highestBid, int sellerId, int buyerId,
+        DateTimeOffset endTime, DateTimeOffset now)
+    {
+        if (now >= endTime)
+            return "Auction has ended.";
+
+        return Validate(amount, highestBid, sellerId, buyerId);
     }
 }
