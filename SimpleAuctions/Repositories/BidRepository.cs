@@ -31,12 +31,15 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
+        int sellerId;
         await using (var command = new MySqlCommand(
-            "SELECT id FROM auctions WHERE id = @id;", connection))
+            "SELECT seller_id FROM auctions WHERE id = @id;", connection))
         {
             command.Parameters.AddWithValue("@id", auctionId);
-            if (await command.ExecuteScalarAsync() is null)
+            object? seller = await command.ExecuteScalarAsync();
+            if (seller is null)
                 return (null, "Auction not found.", false);
+            sellerId = Convert.ToInt32(seller);
         }
 
         // Regel B2: hämta nuvarande högsta bud (null om auktionen saknar bud).
@@ -49,7 +52,7 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
             highestBid = result is null or DBNull ? null : Convert.ToDecimal(result);
         }
 
-        string? error = BidRules.Validate(amount, highestBid);
+        string? error = BidRules.Validate(amount, highestBid, sellerId, buyerId);
         if (error is not null)
             return (null, error, true);
 
