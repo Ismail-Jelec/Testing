@@ -34,7 +34,7 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 | B1 | Giltigt första bud: minst startpriset? | Att bestämma |
 | B2 | Ett bud måste vara **högre än** nuvarande högsta bud. Ett bud lika med högsta bud nekas. Saknar auktionen bud godtas budet (se B1 för minsta första bud). | Implementerad: `BidRules.Validate(amount, highestBid)` och `BidRepository.Create` (branch `jele/budregler`) |
 | B3 | Belopp: positivt, högst två decimaler | Finns i startprojektet (decimaler) |
-| B4 | Får säljaren buda på egen auktion? | Att bestämma |
+| B4 | Säljaren får **inte** buda på sin egen auktion. Bud från säljaren nekas med 400 och sparas inte. | Under arbete (branch `jele/budregler`) |
 | B5 | Bud exakt vid sluttiden – giltigt eller inte? | Att bestämma |
 | B6 | Bud på avslutad eller avbruten auktion | Att bestämma |
 | B7 | Får man höja sitt eget högsta bud? | Att bestämma |

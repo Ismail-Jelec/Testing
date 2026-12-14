@@ -54,4 +54,21 @@ public class BidRulesTests
 
         Assert.Null(error);
     }
+
+    // Regel B4: säljaren får inte buda på sin egen auktion.
+    [Fact]
+    public void Validate_ReturnsError_WhenBuyerIsSeller()
+    {
+        string? error = BidRules.Validate(100, highestBid: null, sellerId: 1, buyerId: 1);
+
+        Assert.NotNull(error);
+    }
+
+    [Fact]
+    public void Validate_ReturnsNull_WhenBuyerIsNotSeller()
+    {
+        string? error = BidRules.Validate(100, highestBid: null, sellerId: 1, buyerId: 2);
+
+        Assert.Null(error);
+    }
 }
