@@ -27,4 +27,31 @@ public class BidRulesTests
 
         Assert.NotNull(error);
     }
+
+    // Regel B2: ett bud måste vara högre än nuvarande högsta bud.
+    [Theory]
+    [InlineData(100, 100)]  // lika med högsta bud
+    [InlineData(50, 100)]   // lägre än högsta bud
+    public void Validate_ReturnsError_WhenAmountIsNotHigherThanHighestBid(decimal amount, decimal highestBid)
+    {
+        string? error = BidRules.Validate(amount, highestBid);
+
+        Assert.NotNull(error);
+    }
+
+    [Fact]
+    public void Validate_ReturnsNull_WhenAmountIsHigherThanHighestBid()
+    {
+        string? error = BidRules.Validate(101, highestBid: 100);
+
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void Validate_ReturnsNull_WhenAuctionHasNoBids()
+    {
+        string? error = BidRules.Validate(100, highestBid: null);
+
+        Assert.Null(error);
+    }
 }
