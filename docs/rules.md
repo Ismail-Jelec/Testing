@@ -32,12 +32,23 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 | ID | Regel | Status |
 |---|---|---|
 | B1 | Giltigt första bud: minst startpriset? | Att bestämma |
-| B2 | Minsta höjning jämfört med högsta bud (t.ex. 10 kr) | Att bestämma |
+| B2 | Ett bud måste vara **högre än** nuvarande högsta bud. Ett bud lika med högsta bud nekas. Saknar auktionen bud godtas budet (se B1 för minsta första bud). | Implementerad: `BidRules.Validate(amount, highestBid)` och `BidRepository.Create` (branch `jele/budregler`) |
 | B3 | Belopp: positivt, högst två decimaler | Finns i startprojektet (decimaler) |
 | B4 | Får säljaren buda på egen auktion? | Att bestämma |
 | B5 | Bud exakt vid sluttiden – giltigt eller inte? | Att bestämma |
 | B6 | Bud på avslutad eller avbruten auktion | Att bestämma |
 | B7 | Får man höja sitt eget högsta bud? | Att bestämma |
+| B8 | Minsta höjning jämfört med högsta bud (t.ex. 10 kr) | Att bestämma |
+
+### Gränsfall för B2
+
+| Fall | Beteende | Verifieras av |
+|---|---|---|
+| Bud lägre än högsta bud (50 mot 100) | Nekas, 400, sparas inte | Enhetstest + integrationstest |
+| Bud lika med högsta bud (100 mot 100) | Nekas – det först inkomna budet står kvar | Enhetstest |
+| Bud högre än högsta bud (101 mot 100) | Godtas | Enhetstest + integrationstest |
+| Inga bud på auktionen | Godtas | Enhetstest |
+| Två bud samtidigt | **Ej hanterat.** Båda anropen kan läsa samma högsta bud innan något sparas, så båda kan godtas. Kvarvarande risk. | – |
 
 ## Avslut och vinnare
 

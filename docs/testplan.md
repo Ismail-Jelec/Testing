@@ -32,7 +32,8 @@
 
 | Datum | Testsvit | Antal | Godkända | Misslyckade | Kommentar |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-14 | Integrationstester (före B2 i `BidRepository`) | 4 | 3 | 1 | Förväntat rött: lägre bud sparades. Felet låg i koden, inte i testet |
+| 2026-12-14 | Alla (efter B2) | 15 | _fyll i_ | _fyll i_ | Kör `dotnet test` |
 
 ## 5. Avvikelser
 
@@ -40,4 +41,13 @@ Se [observationer.md](observationer.md).
 
 ## 6. Kvarvarande begränsningar och risker
 
+- Samtidiga bud (B2): två anrop kan läsa samma högsta bud innan något sparas. Hanteras inte.
 - _fylls i mot slutet_
+
+## 7. Paritet mellan regler, kod, tester och dokumentation
+
+**Exempel 2026-12-14 (Jele):** Vid inventeringen jämfördes `rules.md` med koden och testerna. Regeln "bud måste vara högre än högsta bud" fanns i kod och tester (märkt B2), men i `rules.md` betydde B2 "minsta höjning" och var inte bestämd. Underlagen sa alltså olika saker.
+
+**Åtgärd:** `rules.md` uppdaterades så att B2 är "högre än högsta bud" med gränsfall, och minsta höjning flyttades till B8. Samtidigt uppdaterades `testmanus.md` (TM-01), `observationer.md` (rad 3), denna testplan och `inventering.md` (A3).
+
+**Kontroll av AI-genererad kod:** Testerna skrevs före koden och kördes rött innan regeln implementerades, så vi såg att de faktiskt kan upptäcka felet.

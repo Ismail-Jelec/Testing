@@ -1,0 +1,85 @@
+# Inventering – 14 december 2026
+
+Läget i projektet när alla tester pausades. Underlaget är `main` (senaste merge 13/12) plus branchen `jele/budregler`.
+
+## 1. Tester
+
+| Testtyp | Var | Antal | Vad som täcks | Körs i CI |
+| --- | --- | --- | --- | --- |
+| Enhetstester (xUnit + NSubstitute) | `SimpleAuctions.UnitTests` | 11 testfall | Budregler: max två decimaler, bud högre än högsta bud (B2, endast på `jele/budregler`). GET auktion: 404/200 med mockade repositories | Ja |
+| Integrationstester (xUnit + MySQL) | `SimpleAuctions.IntegrationTests` | 2 | `AuctionRepository`: spara + hämta, saknad auktion. Separat testdatabas (`*_test`) som återställs före varje test | Ja |
+| API-tester, happy path (Postman/Newman) | `postman/SimpleAuctions.postman_collection.json` | 16 anrop, 28 kontroller | Registrering, inloggning/utloggning, skapa och lista auktioner, bud, budhistorik, nekad åtkomst (401) | Ja |
+| API-tester, utforskande (Postman) | samma fil, mapp 2 | 9 anrop | Felaktiga anrop som borde ge fel: negativt bud, tre decimaler, lägre bud, passerad sluttid, tomt namn m.m. | Nej, manuellt |
+
+Senaste CI-körningarna på `main` och PR-brancher: alla gröna (6/6).
+
+## 2. Funktioner – krav mot implementation
+
+| Krav i uppgiften | Status |
+| --- | --- |
+| Registrera, logga in, logga ut | Finns |
+| Lista aktiva auktioner, sortering | Delvis: lista finns, ingen sortering |
+| Visa auktion med budhistorik, pågående/avslutad, vinnare | Finns |
+| Filtrera på kategori/status | Saknas (kategori finns inte i databasen) |
+| Skapa auktion med beskrivning, startpris, sluttid | Delvis: namn och sluttid, ingen beskrivning eller startpris |
+| Se egna auktioner | Saknas |
+| Lägga bud som inloggad | Finns |
+| Se auktioner man budat på | Saknas |
+| Admin-åtgärd (t.ex. avbryta auktion) | Saknas (ingen admin-roll) |
+
+## 3. Kända avvikelser och risker
+
+| # | Avvikelse / risk | Allvar | Påverkar |
+| --- | --- | --- | --- |
+| A1 | Bud efter auktionens sluttid godtas: `BidRepository.Create` kontrollerar bara att auktionen finns | Hög | Fel vinnare |
+| A2 | Negativa bud och 0 godtas | Hög | Budregler |
+| A3 | Bud lägre än högsta bud godtas i API:et | Hög | Budregler – **åtgärdad 14/12** på `jele/budregler` (commit `2be645e`), se TM-01 |
+| A4 | Säljaren kan buda på sin egen auktion | Medel | Budregler |
+| A5 | Utforskande Postman-testerna (mapp 2) har inga dokumenterade resultat | Medel | Testplan |
+| A6 | API-tester skriver testanvändare och auktioner till den delade databasen `user06` | Låg | Testdata |
+
+## 4. CI/CD och säkerhet
+
+| Moment | Status |
+| --- | --- |
+| Bygga + enhets-, integrations- och API-tester | Finns |
+| Testdatabas i pipeline (MySQL-container) | Finns |
+| Testresultat som artefakt | Finns (`testresultat`) |
+| Statisk kodanalys | Saknas |
+| Dependency gate | Saknas |
+| Deploy till molntjänst efter godkända kontroller | Saknas |
+| Secrets för driftmiljö | Saknas (lokalt används user-secrets) |
+| Identifierad säkerhetsrisk + åtgärd | Saknas |
+
+## 5. Dokumentation
+
+| Dokument | Status |
+| --- | --- |
+| `docs/rules.md` (regler och gränsfall) | Mall, ej ifylld |
+| `docs/testplan.md` | Mall, ej ifylld |
+| `docs/observationer.md` | Mall, ej ifylld |
+| `docs/testmanus.md` | Mall, ej ifylld |
+| `docs/arbetsfordelning.md` | Mall, ej ifylld |
+| README | Uppdaterad med start och tester, saknar deploy-adress |
+| AI-paritetsexempel, avsiktlig feländring | Saknas |
+
+## 6. Teknisk skuld
+
+- `UserRepository` saknar interface och kan inte mockas i enhetstester.
+- Integrationstester finns bara för `AuctionRepository`, inte för bud eller användare.
+- Budregler kontrolleras inne i `BidRepository` (blandat med SQL), vilket gör dem svårare att testa isolerat.
+
+## 7. Manuell kontra automatiserad testning
+
+- Utforskande testning i Postman hittade beteenden som inte stämmer med rimliga regler (A1–A4). De är kandidater för automatisering först när regeln är bestämd i `rules.md`.
+- Regler med många gränsfall (belopp, decimaler, högsta bud, sluttid) passar enhetstester.
+- Samverkan med databasen passar integrationstester. Inloggning och behörighet passar API-tester.
+
+## 8. Prioriterat kvar att göra
+
+1. Fyll i `rules.md` (grund för alla tester).
+2. Koppla in B2 och åtgärda A1, A2, A4 med TDD.
+3. Statisk analys och dependency gate i CI.
+4. Deploy till molntjänst och verifiering av driftsatt API.
+5. Testplan, observationer och testmanus ifyllda.
+6. Avsiktlig feländring, AI-paritetsexempel, säkerhetsrisk.

@@ -32,7 +32,7 @@ public class TestDatabaseFixture : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // Tömmer alla tabeller och lägger in en känd säljare med id 1.
+    // Tömmer alla tabeller och lägger in en känd säljare (id 1) och köpare (id 2).
     public async Task ResetAsync()
     {
         await using var connection = new MySqlConnection(ConnectionString);
@@ -43,7 +43,9 @@ public class TestDatabaseFixture : IAsyncLifetime
             TRUNCATE TABLE auctions;
             TRUNCATE TABLE users;
             SET FOREIGN_KEY_CHECKS = 1;
-            INSERT INTO users (id, email, password_hash) VALUES (1, 'seller@test.se', 'not-a-real-hash');
+            INSERT INTO users (id, email, password_hash) VALUES
+                (1, 'seller@test.se', 'not-a-real-hash'),
+                (2, 'buyer@test.se', 'not-a-real-hash');
             """, connection);
         await command.ExecuteNonQueryAsync();
     }
