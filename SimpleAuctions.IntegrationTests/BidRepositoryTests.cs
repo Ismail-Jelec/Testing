@@ -63,4 +63,19 @@ public class BidRepositoryTests(TestDatabaseFixture database) : IAsyncLifetime
         Assert.NotNull(result.Error);
         Assert.Empty(await bids.GetByAuction(auction.Id));
     }
+
+    // Regel B6 i API:et: bud på en avslutad auktion nekas och sparas inte.
+    [Fact]
+    public async Task Create_ReturnsError_WhenAuctionHasEnded()
+    {
+        var pastEndTime = new DateTimeOffset(2020, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var auction = await new AuctionRepository(configuration).Create("Avslutad auktion", pastEndTime, sellerId: 1);
+        var bids = new BidRepository(configuration);
+
+        var result = await bids.Create(auction.Id, 100, buyerId: 2);
+
+        Assert.True(result.Found);
+        Assert.NotNull(result.Error);
+        Assert.Empty(await bids.GetByAuction(auction.Id));
+    }
 }
