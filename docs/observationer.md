@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | | | POST /api/auctions/1/bids `{"amount":-50}` | 400 | | | |
 | 2 | | | POST /api/auctions/1/bids `{"amount":100.555}` | 400 | | | |
-| 3 | | | Bud lägre än högsta bud | 400 | | | |
+| 3 | 2026-12-14 | Jele | Bud lägre än högsta bud (50 mot 100) | 400 | Budet sparades (repository gav inget fel → 201). Visat av rött integrationstest, commit `66a4543` | Ja | B2 implementerad med TDD, commit `2be645e`. Se TM-01 |
 | 4 | | | Säljaren budar på egen auktion | ? | | | |
 | 5 | | | POST /api/auctions med passerad endTime | 400 | | | |
 | 6 | | | Bud utan inloggning | 401 | | | |
