@@ -5,6 +5,15 @@ namespace SimpleAuctions.Endpoints;
 
 public static class AdminEndpoints
 {
+    public static void MapAdminEndpoints(this WebApplication app)
+    {
+        // R6: POST /api/auctions/{id}/cancel. Inloggad användare tas från sessionen, tiden sätts av servern.
+        app.MapPost("/api/auctions/{id:int}/cancel",
+            (int id, HttpContext context, IAuctionRepository auctions, ICancellationRepository cancellations) =>
+                CancelAuctionAsync(id, context.Session.GetInt32("UserId"), auctions, cancellations,
+                    DateTimeOffset.UtcNow));
+    }
+
     // Regel R6: admin avbryter en pågående auktion.
     // Utbruten till en namngiven metod så att den kan enhetstestas med mockade repositories.
     public static async Task<IResult> CancelAuctionAsync(int id, int? userId, IAuctionRepository auctions,
