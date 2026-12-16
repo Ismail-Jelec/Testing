@@ -73,3 +73,18 @@
   - Enhetstester: `MyAuctionsTests` (regeln, inklusive gränsvärdet exakt vid sluttiden) och `MyAuctionsEndpointTests` (401 och 200 med mock)
   - Integrationstest: `AuctionRepositoryTests.GetBySeller_ReturnsOnlyThatSellersAuctions_IncludingEnded`
 
+## TM-06: Överbjuden köpare ser status Outbid
+
+- **Krav:** M1–M4
+- **Förutsättningar:** En säljare och två köpare (A och B). En pågående auktion med sluttid långt fram, skapad av säljaren.
+- **Testdata:** A budar 100, B budar 150
+- **Steg:**
+  1. Logga in som A. POST /api/auctions/{id}/bids med `{"amount": 100}`
+  2. Logga in som B. POST /api/auctions/{id}/bids med `{"amount": 150}`
+  3. Logga in som A. GET /api/users/me/bids
+- **Förväntat resultat:** 200. Raden för auktionen har `myHighestBid: 100`, `highestBid: 150`, `status: "Outbid"`, `ended: false`. Svaret visar inte vem som bjöd 150.
+- **Faktiskt resultat:** 2026-12-16 (Albin): som förväntat, auktion 3 gav myHighestBid 100.00, highestBid 150.00, status Outbid.
+- **Status:** Godkänt
+- **Automatiserat?** Delvis:
+  - Enhetstest: `MyBidsTests.Summarize_IsOutbid_WhenActiveAndOtherBidIsHigher` (logiken isolerat)
+  - Inte i Postman/CI: kräver två köpare i följd, och happy path har bara en. Kandidat för automatisering genom att lägga till en andra köpare i collectionen.
