@@ -62,3 +62,14 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 ## Avgränsningar
 
 - Betalningar och fullständig kontohantering ingår inte.
+
+## Mina bud (funktion 10, Albin)
+
+| ID | Regel | Status |
+|---|---|---|
+| M1 | `GET /api/users/me/bids` kräver inloggning, annars 401 | Implementeras |
+| M2 | Listan visar varje auktion där användaren lagt minst ett bud, en gång per auktion, även avslutade | Implementeras |
+| M3 | Per auktion visas: id, namn, sluttid, om den är avslutad, mitt högsta bud och auktionens högsta bud | Implementeras |
+| M4 | Status: pågående och mitt bud högst → `Leading`. Pågående och annans bud högre → `Outbid`. Avslutad och mitt bud högst → `Won`. Avslutad och annans bud högre → `Lost`. | Implementeras |
+| M5 | En auktion räknas som avslutad när nuvarande tid är lika med eller senare än sluttiden (samma som `GET /api/auctions/{id}`) | Implementeras |
+| M6 | Sorteras på sluttid, den som slutar först överst | Implementeras |
