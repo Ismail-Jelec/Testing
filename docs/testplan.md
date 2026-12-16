@@ -40,6 +40,12 @@
 | 2026-12-14 | Alla (efter B2–B6) | 24 | 24 | 0 | 18 enhetstester + 6 integrationstester, commit `7105203` |
 | 2026-12-14 | Enhetstester med avsiktlig feländring | 18 | 17 | 1 | Se avsnitt 8 |
 | 2026-12-14 | Enhetstester efter återställning | 18 | 18 | 0 | Regressionskörning efter att feländringen togs bort |
+| 2026-12-16 | Enhetstester (före M2–M6, `MyBids`) | – | – | – | Förväntat rött: kompilerade inte eftersom `MyBids` saknades. Commit `a0b1f78` |
+| 2026-12-16 | Enhetstester (efter M2–M6) | 21 | 21 | 0 | Commit `ae7aba9` |
+| 2026-12-16 | Enhetstester med avsiktlig feländring (M5) | 21 | 20 | 1 | Se avsnitt 8 |
+| 2026-12-16 | Enhetstester (eget test, tom lista) | 22 | 22 | 0 | Commit `e3032b3` |
+| 2026-12-16 | Enhetstester (efter endpoint M1) | 24 | 24 | 0 | Commit `dd052ba` |
+| 2026-12-16 | Alla tester i CI (PR #12) | – | alla | 0 | Integrationstester för `GetByBuyer` kördes mot MySQL i CI |
 
 ## 5. Avvikelser
 
@@ -73,4 +79,11 @@ Se [observationer.md](observationer.md).
 **Slutsats:** gränsvärdestestet för lika bud fångar felet, medan testerna för lägre (50 mot 100) och högre (101 mot 100) bud inte gör det. Det visar varför gränsvärdet behöver ett eget testfall. Felet låg i koden (avsiktligt), inte i testet eller testdatan.
 
 **Återställning:** ändringen togs bort med `git checkout`, och en ny körning gav 18 av 18 godkända. Feländringen committades aldrig.
+
+### Albin: regel M5
+**Ändring (2026-12-16, Albin):** i `SimpleAuctions/Rules/MyBids.cs` byttes `now >= auction.EndTime` mot `now > auction.EndTime` (regel M5). En auktion som slutar exakt nu räknades då felaktigt som pågående.
+
+**Resultat:** 21 tester, **1 misslyckat**: `Summarize_CountsAuctionAsEnded_WhenEndTimeEqualsNow`. De andra åtta testerna för mina bud gick igenom, eftersom deras sluttider ligger långt från gränsen.
+
+**Slutsats:** bara gränsvärdestestet fångade felet. Jag återställde med `git restore`, sedan blev det korrekt igen, 21 av 21 gröna.
 
