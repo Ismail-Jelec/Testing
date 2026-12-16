@@ -41,6 +41,7 @@ dotnet test SimpleAuctions.IntegrationTests
 - `build-and-test`: bygger och kör enhets-, integrations- och API-tester mot en MySQL-container. Testresultaten laddas upp som artefakten `testresultat`.
 - `dependency-gate`: kontrollerar alla NuGet-paket, även indirekta, mot kända sårbarheter. Regel: leveransen stoppas om något paket har en sårbarhet med allvarlighetsgrad High eller Critical. Rapporten sparas som artefakten `beroenderapport`.
 - `codeql`: statisk kodanalys av C#-koden. Fynd visas under Security → Code scanning.
+- `deploy`: körs bara vid push till `main` och först när de tre jobben ovan är gröna. Anropar Renders Deploy Hook (GitHub Secret `RENDER_DEPLOY_HOOK_URL`) och verifierar att `GET /` svarar. API:et är live på https://simple-auctions-2h45.onrender.com.
 
 `main` är skyddad: en pull request kräver ett godkännande och att `build-and-test` är grön.
 
@@ -70,6 +71,8 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | users | id, email (unik), password_hash |
 | auctions | id, name, end_time, seller_id |
 | bids | id, amount, time, buyer_id, auction_id |
+| admins | user_id |
+| auction_cancellations | auction_id, cancelled_at, cancelled_by |
 
 - Auktioner startar direkt och måste ha namn och en framtida sluttid.
 - Budregel att beloppet får ha högst två decimaler.
@@ -77,7 +80,8 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 - Alla tider lagras i UTC. Skicka `endTime` som ISO 8601 med `Z` eller explicit offset.
 - Säljare och köpare tas från sessionen. Budets tid sätts av servern.
 - Auktionens status härleds från tiden.
-- Det finns inga startpriser, reservationspriser, dolda bud, adminroller, ändrings-/raderingsfunktioner eller alternativa auktionstyper.
+- Det finns inga startpriser, reservationspriser, dolda bud, ändrings-/raderingsfunktioner eller alternativa auktionstyper.
+- En användare är admin om den finns i tabellen `admins`. Admin skapas med SQL och kan avbryta pågående auktioner.
 
 `GET /api/auctions/{id}` visar även `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet och vinnare är `null` före avslut eller om bud saknas. Dessa värden lagras inte separat.
 
@@ -96,6 +100,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | GET | /api/auctions/{id}/bids | Visa öppna bud |
 | POST | /api/auctions/{id}/bids | Lägg bud |
 | GET | /api/users/me/bids | Auktioner jag budat på, med status (inloggning krävs) |
+| POST | /api/auctions/{id}/cancel | Avbryt auktion (endast admin) |
 
 Exempel på request bodies:
 

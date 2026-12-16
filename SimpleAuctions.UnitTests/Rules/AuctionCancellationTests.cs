@@ -27,4 +27,16 @@ public class AuctionCancellationTests
 
         Assert.NotNull(error);
     }
+
+    // Gränsvärde: sluttid exakt nu räknas som avslutad (samma gräns som AuctionListing).
+    // Tillagt efter avsiktlig feländring som visade att <= → < inte upptäcktes.
+    [Fact]
+    public void Validate_ReturnsError_WhenAuctionEndsExactlyNow()
+    {
+        var auction = new Auction(1, "Testsak", Now, SellerId: 2);
+
+        string? error = AuctionCancellation.Validate(isAdmin: true, auction, Now);
+
+        Assert.NotNull(error);
+    }
 }

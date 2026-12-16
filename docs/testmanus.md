@@ -88,3 +88,21 @@
 - **Automatiserat?** Delvis:
   - Enhetstest: `MyBidsTests.Summarize_IsOutbid_WhenActiveAndOtherBidIsHigher` (logiken isolerat)
   - Inte i Postman/CI: kräver två köpare i följd, och happy path har bara en. Kandidat för automatisering genom att lägga till en andra köpare i collectionen.
+
+## TM-07: Admin avbryter en auktion
+- **Krav:** R6, A3, A4
+- **Förutsättningar:** API:t körs lokalt mot `user06`. En admin (användare i tabellen `admins`) och en vanlig säljare med en pågående auktion (sluttid 2030-01-01).
+- **Testdata:** Admin id 15, säljare id 16, auktion id 7. Cookies sparas i `admin.txt` och `saljare.txt`.
+- **Steg:**
+  1. POST /api/auctions/7/cancel utan att vara inloggad
+  2. Logga in som säljaren. POST /api/auctions/7/cancel
+  3. Logga in som admin. POST /api/auctions/999999/cancel
+  4. Som admin: POST /api/auctions/7/cancel
+  5. Som admin: POST /api/auctions/7/cancel igen
+- **Förväntat resultat:** Steg 1: 401. Steg 2: 403. Steg 3: 404. Steg 4: 200 med `auctionId` och `cancelledAt`. Steg 5: 400 "Auction is already cancelled."
+- **Faktiskt resultat:** 2026-12-16: som förväntat i alla fem steg. Steg 4 gav `{"auctionId":7,"cancelledAt":"2026-12-16T18:07:35..."}`. Innan dess gav anropen 500 på grund av fel i den lokala anslutningssträngen (miljöfel, inte kodfel).
+- **Status:** Godkänt
+- **Automatiserat?** Delvis:
+  - Enhetstester: `AuctionCancellationTests` (regeln, inklusive gränsvärdet exakt vid sluttiden) och `AdminEndpointsTests` (401, 403, 404, 400, 200 med mock)
+  - Integrationstest: `CancellationRepositoryTests` (riktig SQL mot testdatabasen)
+  - Inte i Postman/CI: kräver en admin, och det finns inget API för att skapa en (A4). Kandidat för automatisering genom att lägga in en admin i testdatan.

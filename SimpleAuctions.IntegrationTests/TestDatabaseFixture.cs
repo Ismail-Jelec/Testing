@@ -39,6 +39,8 @@ public class TestDatabaseFixture : IAsyncLifetime
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
             SET FOREIGN_KEY_CHECKS = 0;
+            TRUNCATE TABLE auction_cancellations;
+            TRUNCATE TABLE admins;
             TRUNCATE TABLE bids;
             TRUNCATE TABLE auctions;
             TRUNCATE TABLE users;

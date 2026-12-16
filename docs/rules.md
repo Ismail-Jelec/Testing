@@ -14,8 +14,8 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 |---|---|---|
 | A1 | Vem får registrera sig? | Att bestämma |
 | A2 | Vem får skapa auktioner? | Att bestämma |
-| A3 | Endast admin får avbryta en auktion. | Under arbete (branch `feature/admin-avbryt`) |
-| A4 | En användare är admin om `users.is_admin = 1`. Admin seedas i testdata, det finns inget API för att bli admin. | Under arbete (branch `feature/admin-avbryt`) |
+| A3 | Endast admin får avbryta en auktion. | Implementerad: `AdminEndpoints.CancelAuctionAsync` (403 om ej admin) |
+| A4 | En användare är admin om den finns i tabellen `admins`. Admin skapas med SQL, det finns inget API för att bli admin. | Implementerad: `CancellationRepository.IsAdmin`. Ändrad från `users.is_admin` till egen tabell för att inte krocka med andras ändringar i `users` |
 ## Auktioner
 
 | ID | Regel | Status |
@@ -25,7 +25,7 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 | R3 | Status: ej påbörjad / pågående / avslutad / avbruten – hur härleds den? | Att bestämma |
 | R4 | Sortering av aktiva auktioner (sluttid, pris, antal bud) | Att bestämma |
 | R5 | Filtrering (kategori, status) | Att bestämma |
-| R6 | Admin kan avbryta en pågående auktion. En avslutad eller redan avbruten auktion kan inte avbrytas. Svar: 401 om ej inloggad, 403 om ej admin, 404 om auktionen saknas, 400 om den redan är avslutad/avbruten. | Under arbete (branch `feature/admin-avbryt`) |
+| R6 | Admin kan avbryta en pågående auktion. En avslutad eller redan avbruten auktion kan inte avbrytas. Svar: 401 om ej inloggad, 403 om ej admin, 404 om auktionen saknas, 400 om den redan är avslutad/avbruten. | Implementerad: `POST /api/auctions/{id}/cancel`, `AuctionCancellation.Validate`, `CancellationRepository`. Se TM-07 |
 
 ## Bud
 
