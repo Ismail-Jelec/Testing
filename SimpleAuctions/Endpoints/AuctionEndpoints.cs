@@ -19,7 +19,10 @@ public static class AuctionEndpoints
             if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
-            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
+            var category = string.IsNullOrWhiteSpace(data.Category) ? "Övrigt" : data.Category.Trim();
+            if (category.Length > 50)
+                return Results.BadRequest(new { message = "Category can be at most 50 characters." });
+            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, category);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
 
