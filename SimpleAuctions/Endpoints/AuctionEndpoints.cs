@@ -1,5 +1,6 @@
 using SimpleAuctions.DTOs;
 using SimpleAuctions.Repositories;
+using SimpleAuctions.Rules;
 
 namespace SimpleAuctions.Endpoints;
 
@@ -8,7 +9,7 @@ public static class AuctionEndpoints
     public static void MapAuctionEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/auctions");
-        group.MapGet("", async (IAuctionRepository repository) => Results.Ok(await repository.GetAll()));
+        group.MapGet("", async (IAuctionRepository repository) => Results.Ok(AuctionListing.ActiveSorted(await repository.GetAll(), DateTimeOffset.UtcNow)));
         group.MapGet("/{id:int}", GetAuctionByIdAsync);
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
