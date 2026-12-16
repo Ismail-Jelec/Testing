@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     name VARCHAR(200) NOT NULL,
     end_time DATETIME(6) NOT NULL COMMENT 'UTC',
     seller_id INT NOT NULL,
+    category VARCHAR(50) NOT NULL DEFAULT 'Övrigt',
     FOREIGN KEY (seller_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 

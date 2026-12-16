@@ -30,4 +30,14 @@ public class AuctionListingIntegrationTests(TestDatabaseFixture database) : IAsy
         Assert.Equal([sooner.Id, later.Id], result.Select(auction => auction.Id));
         Assert.DoesNotContain(result, auction => auction.Id == ended.Id);
     }
+    
+    [Fact]
+    public async Task Create_WithCategory_IsSavedAndReadBack()
+    {
+        var created = await repository.Create("Telefon", DateTimeOffset.UtcNow.AddDays(1), sellerId: 1, category: "Elektronik");
+
+        var fetched = await repository.GetById(created.Id);
+
+        Assert.Equal("Elektronik", fetched!.Category);
+    }
 }

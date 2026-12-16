@@ -10,7 +10,7 @@ public static class AuctionEndpoints
     public static void MapAuctionEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/auctions");
-        group.MapGet("", async (IAuctionRepository repository) => Results.Ok(AuctionListing.ActiveSorted(await repository.GetAll(), DateTimeOffset.UtcNow)));
+        group.MapGet("", ListAuctionsAsync);
         group.MapGet("/{id:int}", GetAuctionByIdAsync);
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
@@ -56,5 +56,14 @@ public static class AuctionEndpoints
             winnerId = ended ? highest?.BuyerId : null,
             bids = history
         });
+    }
+        // GET /api/auctions?status=active|ended
+    // Utan status visas pågående auktioner. Okänd status ger 400.
+    public static async Task<IResult> ListAuctionsAsync(string? status, IAuctionRepository repository, string? category = null)
+    {
+        var auctions = AuctionListing.ByStatus(await repository.GetAll(), status, DateTimeOffset.UtcNow);
+        if (auctions is null)
+            return Results.BadRequest(new { message = "status must be 'active' or 'ended'." });
+        return Results.Ok(AuctionListing.ByCategory(auctions, category));
     }
 }

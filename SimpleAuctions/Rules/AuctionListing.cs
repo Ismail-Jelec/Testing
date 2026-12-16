@@ -28,4 +28,14 @@ public static class AuctionListing
             _ => null,
         };
     }
+
+    public static List<Auction> ByCategory(IEnumerable<Auction> auctions, string? category)
+    {
+        if (string.IsNullOrWhiteSpace(category))
+            return auctions.ToList();
+
+        return auctions
+            .Where(auction => string.Equals(auction.Category, category, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
 }
