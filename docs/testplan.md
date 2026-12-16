@@ -51,6 +51,7 @@ Se [observationer.md](observationer.md).
 - Avsiktlig feländring (R6, 2026-12-16, Ayaan):
   - `!isAdmin` → `isAdmin`: upptäcktes av `Validate_ReturnsError_WhenUserIsNotAdmin` (rött). Testet fungerar.
   - `EndTime <= now` → `EndTime < now`: upptäcktes inte, alla tester gröna. Gränsvärdet "sluttid exakt nu" saknar test. Förslag: lägg till ett test där `EndTime == now`.
+    - `EndTime <= now` → `EndTime < now`: upptäcktes inte först, alla tester gröna. Åtgärd: lade till `Validate_ReturnsError_WhenAuctionEndsExactlyNow`. Ny feländring: testet blev rött (34 tester, 1 misslyckat). Felet upptäcks nu.
 - _fylls i mot slutet_
 
 ## 7. Paritet mellan regler, kod, tester och dokumentation
