@@ -51,6 +51,12 @@
 | 2026-12-16 | CI-driftsättning efter merge till main | 1 | 1 | 0 | `deploy`-jobbet körde efter gröna kontroller och verifierade `GET /` på Render |
 | 2026-12-16 | Alla (före mina auktioner) | – | – | – | Rött: byggfel eftersom `MyAuctions`, `GetBySeller` och `GetMyAuctionsAsync` saknades. Commit `3eef67f` |
 | 2026-12-16 | Alla (efter mina auktioner, S1–S6) | 55 | 55 | 0 | 8 nya enhetstester + 1 nytt integrationstest. Commit `c366f1f` |
+| 2026-12-16 | Enhetstester (före endpoint R6, `AdminEndpointsTests`) | 57 | 51 | 6 | Förväntat rött: `CancelAuctionAsync` var inte implementerad |
+| 2026-12-16 | Enhetstester (efter endpoint R6) | 57 | 57 | 0 | 401, 403, 404, 400 och 200 testade med NSubstitute-mockar |
+| 2026-12-16 | Integrationstester (första körningen) | 14 | 0 | 14 | Miljöfel, inte kodfel: en gammal Docker-container med okänt lösenord använde port 3306. Löst med ny container `mysql-test` |
+| 2026-12-16 | Integrationstester (före `CancellationRepository`) | 14 | 12 | 2 | Förväntat rött: repositoryt saknade SQL |
+| 2026-12-16 | Integrationstester (efter `CancellationRepository`) | 14 | 14 | 0 | Parameteriserad SQL mot tabellerna `admins` och `auction_cancellations` |
+| 2026-12-16 | Manuellt API-test R6 (TM-07) | 5 | 5 | 0 | 401, 403, 404, 200, 400. Först gav anropen 500 på grund av fel i den lokala anslutningssträngen (miljöfel) |
 
 ## 5. Avvikelser
 
@@ -81,6 +87,14 @@ Se [observationer.md](observationer.md).
 **Åtgärd:** Jag gick igenom README, inventeringen och testplanen och ändrade det som inte stämde. I README lade jag till de nya CI-jobben och min endpoint. I inventeringen ändrade jag "Saknas" till "Finns" för statisk analys och dependency gate, och lade till skyddsregeln. I testplanen lade jag in mina testresultat och min feländring. Allt gjordes i samma PR.
 
 **Lärdom:** Dokumentationen borde ha uppdaterats i samma PR som koden. Nu var den fel i två dagar, och den som läste inventeringen fick intrycket att pipelinen saknade säkerhetskontroller. Framöver kan det vara bra att uppdatera dokumentation i samma PR som koden, innan den mergas.
+
+### Ayaan: Admin avbryter auktion (R6)
+
+**Exempel 2026-12-16:** `rules.md` sa att en admin markeras med `users.is_admin` (A4), men implementationen använder en egen tabell `admins`. Underlagen sa alltså olika saker.
+
+**Åtgärd:** A4 i `rules.md` uppdaterades så att den stämmer med koden. Den egna tabellen valdes för att inte krocka med andras ändringar i `users` och `auctions`. I samma branch uppdaterades A3 och R6 i `rules.md`, TM-07 i `testmanus.md` och resultaten i denna testplan.
+
+**Lärdom:** Felanalysen visade att två av problemen (14 röda integrationstester och 500 från API:t) låg i miljön, inte i koden. Att läsa felmeddelandet noga innan man ändrar kod sparade tid.
 
 ## 8. Avsiktlig feländring
 
