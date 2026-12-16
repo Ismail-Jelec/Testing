@@ -22,7 +22,7 @@ Senaste CI-körningarna på `main` och PR-brancher: alla gröna (6/6).
 | Visa auktion med budhistorik, pågående/avslutad, vinnare | Finns |
 | Filtrera på kategori/status | Saknas (kategori finns inte i databasen) |
 | Skapa auktion med beskrivning, startpris, sluttid | Delvis: namn och sluttid, ingen beskrivning eller startpris |
-| Se egna auktioner | Saknas |
+| Se egna auktioner | Finns sedan 16/12: `GET /api/users/me/auctions` (regler S1–S6) |
 | Lägga bud som inloggad | Finns |
 | Se auktioner man budat på | Saknas |
 | Admin-åtgärd (t.ex. avbryta auktion) | Saknas (ingen admin-roll) |

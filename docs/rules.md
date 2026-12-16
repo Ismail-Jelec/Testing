@@ -78,12 +78,12 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 
 | ID | Regel | Status |
 |---|---|---|
-| S1 | `GET /api/users/me/auctions` kräver inloggning, annars 401 | Implementeras |
-| S2 | Listan visar **alla** auktioner där användaren är säljare: pågående och avslutade, med eller utan bud. Andras auktioner visas aldrig. | Implementeras |
-| S3 | Per auktion visas: id, namn, sluttid, om den är avslutad, antal bud, högsta bud (`null` om inga bud) och vinnare (`null` om inga bud eller om auktionen pågår) | Implementeras |
-| S4 | En auktion räknas som avslutad när nuvarande tid är lika med eller senare än sluttiden (samma som B5 och M5) | Implementeras |
-| S5 | Vinnaren är köparen med högsta budet. Lika bud kan inte uppstå (B2). | Implementeras |
-| S6 | Sorteras på sluttid, den som slutar först överst (samma som M6) | Implementeras |
+| S1 | `GET /api/users/me/auctions` kräver inloggning, annars 401 | Implementerad |
+| S2 | Listan visar **alla** auktioner där användaren är säljare: pågående och avslutade, med eller utan bud. Andras auktioner visas aldrig. | Implementerad |
+| S3 | Per auktion visas: id, namn, sluttid, om den är avslutad, antal bud, högsta bud (`null` om inga bud) och vinnare (`null` om inga bud eller om auktionen pågår) | Implementerad |
+| S4 | En auktion räknas som avslutad när nuvarande tid är lika med eller senare än sluttiden (samma som B5 och M5) | Implementerad |
+| S5 | Vinnaren är köparen med högsta budet. Lika bud kan inte uppstå (B2). | Implementerad |
+| S6 | Sorteras på sluttid, den som slutar först överst (samma som M6) | Implementerad |
 
 **Avgränsning:** "ej påbörjade" auktioner finns inte i systemet. En auktion startar när den skapas, eftersom databasen saknar starttid.
 
