@@ -31,12 +31,18 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
+        // Regel B4 och B6 behöver auktionens säljare och sluttid.
+        int sellerId;
+        DateTimeOffset endTime;
         await using (var command = new MySqlCommand(
-            "SELECT id FROM auctions WHERE id = @id;", connection))
+            "SELECT seller_id, end_time FROM auctions WHERE id = @id;", connection))
         {
             command.Parameters.AddWithValue("@id", auctionId);
-            if (await command.ExecuteScalarAsync() is null)
+            await using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync())
                 return (null, "Auction not found.", false);
+            sellerId = reader.GetInt32("seller_id");
+            endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
         }
 
         // Regel B2: hämta nuvarande högsta bud (null om auktionen saknar bud).
@@ -49,11 +55,11 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
             highestBid = result is null or DBNull ? null : Convert.ToDecimal(result);
         }
 
-        string? error = BidRules.Validate(amount, highestBid);
+        var now = DateTimeOffset.UtcNow;
+        string? error = BidRules.Validate(amount, highestBid, sellerId, buyerId, endTime, now);
         if (error is not null)
             return (null, error, true);
 
-        var now = DateTimeOffset.UtcNow;
         await using var insert = new MySqlCommand("""
             INSERT INTO bids (amount, time, buyer_id, auction_id)
             VALUES (@amount, @time, @buyer, @auction);
@@ -65,5 +71,25 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         await insert.ExecuteNonQueryAsync();
         var bid = new Bid(checked((int)insert.LastInsertedId), amount, now, buyerId, auctionId);
         return (bid, null, true);
+    }
+
+
+    // M1: alla bud som en användare har lagt, oavsett auktion.
+    public async Task<List<Bid>> GetByBuyer(int buyerId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+            SELECT id, amount, time, buyer_id, auction_id FROM bids
+            WHERE buyer_id = @buyer ORDER BY auction_id, amount DESC;
+            """, connection);
+        command.Parameters.AddWithValue("@buyer", buyerId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<Bid> bids = [];
+        while (await reader.ReadAsync())
+            bids.Add(new Bid(reader.GetInt32("id"), reader.GetDecimal("amount"),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("time"), DateTimeKind.Utc)),
+                reader.GetInt32("buyer_id"), reader.GetInt32("auction_id")));
+        return bids;
     }
 }

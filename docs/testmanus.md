@@ -19,3 +19,40 @@
   - Enhetstest: `SimpleAuctions.UnitTests/Rules/BidRulesTests.cs` (regeln isolerat, inklusive lika bud och inga bud)
   - Integrationstest: `SimpleAuctions.IntegrationTests/BidRepositoryTests.cs` (att lägre bud inte sparas i databasen)
   - Manuellt API-test: Postman, mapp 2, "Bud lägre än högsta"
+
+## TM-02: Bud med 0 eller negativt belopp nekas
+
+- **Krav:** B3
+- **Förutsättningar:** Inloggad som köpare, auktion finns och pågår
+- **Testdata:** `{"amount": 0}` och `{"amount": -50}`
+- **Steg:**
+  1. POST /api/auth/login med köparen
+  2. POST /api/auctions/{id}/bids med testdata
+- **Förväntat resultat:** 400 Bad Request, budet sparas inte
+- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: _kör i Postman och fyll i_
+- **Automatiserat?** Ja – enhetstest `Validate_ReturnsError_WhenAmountIsNotPositive`. Manuellt: Postman mapp 2, "Negativt bud"
+
+## TM-03: Säljaren får inte buda på sin egen auktion
+
+- **Krav:** B4
+- **Förutsättningar:** Inloggad som säljaren av auktionen
+- **Testdata:** `{"amount": 100}`
+- **Steg:**
+  1. POST /api/auth/login med säljaren
+  2. POST /api/auctions/{egen auktion}/bids med testdata
+- **Förväntat resultat:** 400 Bad Request, budet sparas inte
+- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades (rött integrationstest, commit `60f4ba8`). Efter åtgärd: _kör i Postman och fyll i_
+- **Automatiserat?** Ja – enhetstest `Validate_ReturnsError_WhenBuyerIsSeller`, integrationstest `BidRepositoryTests.Create_ReturnsError_WhenBuyerIsSeller`
+
+## TM-04: Bud vid eller efter sluttiden nekas
+
+- **Krav:** B5, B6
+- **Förutsättningar:** Inloggad som köpare, auktion vars sluttid har passerat
+- **Testdata:** `{"amount": 100}`
+- **Steg:**
+  1. Skapa en auktion som slutar om 1 minut och vänta tills den har slutat
+  2. POST /api/auctions/{id}/bids med testdata
+- **Förväntat resultat:** 400 Bad Request, budet sparas inte
+- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: _kör i Postman och fyll i_
+- **Automatiserat?** Ja – enhetstester för exakt vid, efter och strax före sluttiden; integrationstest `BidRepositoryTests.Create_ReturnsError_WhenAuctionHasEnded`. Gränsvärdet (exakt vid sluttiden) testas bara på enhetsnivå, eftersom tiden inte går att styra exakt i ett API-test.
+

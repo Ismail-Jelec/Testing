@@ -33,9 +33,12 @@
 | Datum | Testsvit | Antal | Godkända | Misslyckade | Kommentar |
 |---|---|---|---|---|---|
 | 2026-12-14 | Integrationstester (före B2 i `BidRepository`) | 4 | 3 | 1 | Förväntat rött: lägre bud sparades. Felet låg i koden, inte i testet |
-| 2026-12-14 | Alla (efter B2) | 15 | _fyll i_ | _fyll i_ | Kör `dotnet test` |
 | 2026-12-16 | Enhetstester (före R6 i `AuctionCancellation`) | 14 | 13 | 1 | Förväntat rött: `Validate` returnerade null för icke-admin. Felet låg i koden, inte i testet. Commit `68e4361` |
 | 2026-12-16 | Enhetstester (efter R6) | 14 | 14 | 0 | Admin-kontroll i `AuctionCancellation.Validate` |
+| 2026-12-14 | Alla (efter B2–B6) | 24 | 24 | 0 | 18 enhetstester + 6 integrationstester, commit `7105203` |
+| 2026-12-14 | Enhetstester med avsiktlig feländring | 18 | 17 | 1 | Se avsnitt 8 |
+| 2026-12-14 | Enhetstester efter återställning | 18 | 18 | 0 | Regressionskörning efter att feländringen togs bort |
+
 ## 5. Avvikelser
 
 Se [observationer.md](observationer.md).
@@ -52,3 +55,17 @@ Se [observationer.md](observationer.md).
 **Åtgärd:** `rules.md` uppdaterades så att B2 är "högre än högsta bud" med gränsfall, och minsta höjning flyttades till B8. Samtidigt uppdaterades `testmanus.md` (TM-01), `observationer.md` (rad 3), denna testplan och `inventering.md` (A3).
 
 **Kontroll av AI-genererad kod:** Testerna skrevs före koden och kördes rött innan regeln implementerades, så vi såg att de faktiskt kan upptäcka felet.
+
+## 8. Avsiktlig feländring
+
+**Syfte:** kontrollera att testerna faktiskt upptäcker ett fel i budregeln B2, och inte bara går igenom.
+
+**Ändring (2026-12-14, Jele):** i `SimpleAuctions/Rules/BidRules.cs` byttes villkoret `amount <= highestBid` mot `amount < highestBid`. Det gör att ett bud **lika med** högsta budet felaktigt godtas.
+
+**Resultat:** `dotnet test SimpleAuctions.UnitTests` gav 18 tester, **1 misslyckat**:
+`Validate_ReturnsError_WhenAmountIsNotHigherThanHighestBid(amount: 100, highestBid: 100)`. Övriga 17 gick igenom.
+
+**Slutsats:** gränsvärdestestet för lika bud fångar felet, medan testerna för lägre (50 mot 100) och högre (101 mot 100) bud inte gör det. Det visar varför gränsvärdet behöver ett eget testfall. Felet låg i koden (avsiktligt), inte i testet eller testdatan.
+
+**Återställning:** ändringen togs bort med `git checkout`, och en ny körning gav 18 av 18 godkända. Feländringen committades aldrig.
+
