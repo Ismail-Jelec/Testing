@@ -32,11 +32,11 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 | ID | Regel | Status |
 |---|---|---|
 | B1 | Giltigt första bud: minst startpriset? | Att bestämma |
-| B2 | Ett bud måste vara **högre än** nuvarande högsta bud. Ett bud lika med högsta bud nekas. Saknar auktionen bud godtas budet (se B1 för minsta första bud). | Implementerad: `BidRules.Validate(amount, highestBid)` och `BidRepository.Create` (branch `jele/budregler`) |
-| B3 | Belopp: positivt, högst två decimaler | Finns i startprojektet (decimaler) |
-| B4 | Får säljaren buda på egen auktion? | Att bestämma |
-| B5 | Bud exakt vid sluttiden – giltigt eller inte? | Att bestämma |
-| B6 | Bud på avslutad eller avbruten auktion | Att bestämma |
+| B2 | Ett bud måste vara **högre än** nuvarande högsta bud. Ett bud lika med högsta bud nekas. Saknar auktionen bud godtas budet (se B1 för minsta första bud). | Implementerad: `BidRules` + `BidRepository.Create` |
+| B3 | Beloppet måste vara **större än 0** och ha högst två decimaler. 0 och negativa belopp nekas med 400. | Implementerad: `BidRules.Validate(amount)` |
+| B4 | Säljaren får **inte** buda på sin egen auktion. Bud från säljaren nekas med 400 och sparas inte. | Implementerad: `BidRules` + `BidRepository.Create` |
+| B5 | Ett bud som kommer **exakt vid sluttiden** är **inte** giltigt. Auktionen räknas som avslutad från och med sluttiden (samma som `ended` i GET auktion). | Implementerad: `BidRules` + `BidRepository.Create` |
+| B6 | Bud på en **avslutad** auktion nekas med 400 och sparas inte. (Avbruten auktion: kommer med admin-funktionen.) | Implementerad: `BidRules` + `BidRepository.Create` |
 | B7 | Får man höja sitt eget högsta bud? | Att bestämma |
 | B8 | Minsta höjning jämfört med högsta bud (t.ex. 10 kr) | Att bestämma |
 
@@ -62,3 +62,14 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 ## Avgränsningar
 
 - Betalningar och fullständig kontohantering ingår inte.
+
+## Mina bud (funktion 10, Albin)
+
+| ID | Regel | Status |
+|---|---|---|
+| M1 | `GET /api/users/me/bids` kräver inloggning, annars 401 | Implementeras |
+| M2 | Listan visar varje auktion där användaren lagt minst ett bud, en gång per auktion, även avslutade | Implementeras |
+| M3 | Per auktion visas: id, namn, sluttid, om den är avslutad, mitt högsta bud och auktionens högsta bud | Implementeras |
+| M4 | Status: pågående och mitt bud högst → `Leading`. Pågående och annans bud högre → `Outbid`. Avslutad och mitt bud högst → `Won`. Avslutad och annans bud högre → `Lost`. | Implementeras |
+| M5 | En auktion räknas som avslutad när nuvarande tid är lika med eller senare än sluttiden (samma som `GET /api/auctions/{id}`) | Implementeras |
+| M6 | Sorteras på sluttid, den som slutar först överst | Implementeras |
