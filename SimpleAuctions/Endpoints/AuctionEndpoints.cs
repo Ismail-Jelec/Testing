@@ -59,11 +59,11 @@ public static class AuctionEndpoints
     }
         // GET /api/auctions?status=active|ended
     // Utan status visas pågående auktioner. Okänd status ger 400.
-    public static async Task<IResult> ListAuctionsAsync(string? status, IAuctionRepository repository)
+    public static async Task<IResult> ListAuctionsAsync(string? status, IAuctionRepository repository, string? category = null)
     {
         var auctions = AuctionListing.ByStatus(await repository.GetAll(), status, DateTimeOffset.UtcNow);
         if (auctions is null)
             return Results.BadRequest(new { message = "status must be 'active' or 'ended'." });
-        return Results.Ok(auctions);
+        return Results.Ok(AuctionListing.ByCategory(auctions, category));
     }
 }
