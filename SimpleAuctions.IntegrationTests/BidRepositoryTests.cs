@@ -77,7 +77,7 @@ public class BidRepositoryTests(TestDatabaseFixture database) : IAsyncLifetime
         Assert.True(result.Found);
         Assert.NotNull(result.Error);
         Assert.Empty(await bids.GetByAuction(auction.Id));
-    
+    }
     // M1: GetByBuyer hämtar bara den angivna köparens bud, från rätt auktion.
     [Fact]
     public async Task GetByBuyer_ReturnsOnlyThatBuyersBids()
@@ -105,5 +105,4 @@ public class BidRepositoryTests(TestDatabaseFixture database) : IAsyncLifetime
 
         Assert.Empty(result);
     }
-   }
 }
