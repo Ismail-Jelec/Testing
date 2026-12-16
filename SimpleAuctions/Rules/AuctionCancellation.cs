@@ -6,6 +6,9 @@ public static class AuctionCancellation
 {
     public static string? Validate(bool isAdmin, Auction auction, DateTimeOffset now)
     {
+        if (!isAdmin)
+            return "Only admins can cancel auctions.";
+
         return null;
     }
 }

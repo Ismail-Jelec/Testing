@@ -34,7 +34,8 @@
 |---|---|---|---|---|---|
 | 2026-12-14 | Integrationstester (före B2 i `BidRepository`) | 4 | 3 | 1 | Förväntat rött: lägre bud sparades. Felet låg i koden, inte i testet |
 | 2026-12-14 | Alla (efter B2) | 15 | _fyll i_ | _fyll i_ | Kör `dotnet test` |
-
+| 2026-12-16 | Enhetstester (före R6 i `AuctionCancellation`) | 14 | 13 | 1 | Förväntat rött: `Validate` returnerade null för icke-admin. Felet låg i koden, inte i testet. Commit `68e4361` |
+| 2026-12-16 | Enhetstester (efter R6) | 14 | 14 | 0 | Admin-kontroll i `AuctionCancellation.Validate` |
 ## 5. Avvikelser
 
 Se [observationer.md](observationer.md).
