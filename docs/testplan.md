@@ -38,6 +38,7 @@
 | 2026-12-14 | Alla (efter B2–B6) | 24 | 24 | 0 | 18 enhetstester + 6 integrationstester, commit `7105203` |
 | 2026-12-14 | Enhetstester med avsiktlig feländring | 18 | 17 | 1 | Se avsnitt 8 |
 | 2026-12-14 | Enhetstester efter återställning | 18 | 18 | 0 | Regressionskörning efter att feländringen togs bort |
+| 2026-12-16 | Verifiering av driftsatt API (Render) | 1 | 1 | 0 | `GET https://simple-auctions-2h45.onrender.com/` svarade 200 `{"message":"Simple Auctions API"}`. Databas ej ansluten än |
 
 ## 5. Avvikelser
 
