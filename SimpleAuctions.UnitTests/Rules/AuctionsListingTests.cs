@@ -60,6 +60,38 @@ public class AuctionListingTests
 
         var result = AuctionListing.ActiveSorted([later, sooner], Now);
 
-        Assert.Equal([sooner, later], result);
+        Assert.Equal([sooner, later], result); 
+    }
+    
+    [Fact]
+    public void ByCategory_ReturnsOnlyAuctionsInThatCategory()
+    {
+        var bike  = new Auction(1, "Cykel", Now.AddHours(1), 1, "Fordon");
+        var phone = new Auction(2, "Telefon", Now.AddHours(1), 1, "Elektronik");
+
+        var result = AuctionListing.ByCategory([bike, phone], "Elektronik");
+
+        Assert.Equal([phone], result);
+    }
+
+    [Fact]
+    public void ByCategory_IsCaseInsensitive()
+    {
+        var phone = new Auction(1, "Telefon", Now.AddHours(1), 1, "Elektronik");
+
+        var result = AuctionListing.ByCategory([phone], "elektronik");
+
+        Assert.Equal([phone], result);
+    }
+
+    [Fact]
+    public void ByCategory_NoCategory_ReturnsAll()
+    {
+        var bike  = new Auction(1, "Cykel", Now.AddHours(1), 1, "Fordon");
+        var phone = new Auction(2, "Telefon", Now.AddHours(1), 1, "Elektronik");
+
+        var result = AuctionListing.ByCategory([bike, phone], null);
+
+        Assert.Equal([bike, phone], result);
     }
 }
