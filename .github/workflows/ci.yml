@@ -118,3 +118,18 @@ jobs:
           languages: csharp
           build-mode: none
       - uses: github/codeql-action/analyze@v4
+
+  deploy:
+    # Driftsätt bara när alla kontroller är gröna, och bara vid push till main.
+    needs: [build-and-test, dependency-gate, codeql]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Starta driftsättning på Render
+        run: curl --fail --silent --show-error -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      - name: Verifiera driftsatt API
+        run: |
+          sleep 120
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors \
+            https://simple-auctions-2h45.onrender.com/

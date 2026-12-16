@@ -40,6 +40,7 @@
 | 2026-12-14 | Alla (efter B2–B6) | 24 | 24 | 0 | 18 enhetstester + 6 integrationstester, commit `7105203` |
 | 2026-12-14 | Enhetstester med avsiktlig feländring | 18 | 17 | 1 | Se avsnitt 8 |
 | 2026-12-14 | Enhetstester efter återställning | 18 | 18 | 0 | Regressionskörning efter att feländringen togs bort |
+| 2026-12-16 | Verifiering av driftsatt API (Render) | 1 | 1 | 0 | `GET https://simple-auctions-2h45.onrender.com/` svarade 200 `{"message":"Simple Auctions API"}`. Databas ej ansluten än |
 | 2026-12-16 | Enhetstester (före M2–M6, `MyBids`) | – | – | – | Förväntat rött: kompilerade inte eftersom `MyBids` saknades. Commit `a0b1f78` |
 | 2026-12-16 | Enhetstester (efter M2–M6) | 21 | 21 | 0 | Commit `ae7aba9` |
 | 2026-12-16 | Enhetstester med avsiktlig feländring (M5) | 21 | 20 | 1 | Se avsnitt 8 |
