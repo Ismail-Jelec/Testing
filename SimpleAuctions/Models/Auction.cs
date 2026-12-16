@@ -1,3 +1,4 @@
 namespace SimpleAuctions.Models;
 
-public record Auction(int Id, string Name, DateTimeOffset EndTime, int SellerId, string Category = "Övrigt");
+public record Auction(int Id, string Name, DateTimeOffset EndTime, int SellerId, string Category = "Övrigt",
+    string Description = "", decimal StartPrice = 0);
