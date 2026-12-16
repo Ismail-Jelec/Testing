@@ -1,4 +1,5 @@
 using SimpleAuctions.DTOs;
+using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
 using SimpleAuctions.Rules;
 
@@ -21,6 +22,23 @@ public static class AuctionEndpoints
             var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
+
+        // S1: auktioner som den inloggade användaren säljer.
+        app.MapGet("/api/users/me/auctions", (HttpContext context, IAuctionRepository auctions, IBidRepository bids) =>
+            GetMyAuctionsAsync(context.Session.GetInt32("UserId"), auctions, bids));
+    }
+
+    // Utbruten till en namngiven metod så att den kan enhetstestas med mockade repositories.
+    public static async Task<IResult> GetMyAuctionsAsync(int? userId, IAuctionRepository auctions, IBidRepository bids)
+    {
+        if (userId is null) return Results.Unauthorized();
+
+        var myAuctions = await auctions.GetBySeller(userId.Value);
+        List<Bid> allBids = [];
+        foreach (var auction in myAuctions)
+            allBids.AddRange(await bids.GetByAuction(auction.Id));
+
+        return Results.Ok(MyAuctions.Summarize(userId.Value, myAuctions, allBids, DateTimeOffset.UtcNow));
     }
 
     // Utbruten till en namngiven metod så att den kan enhetstestas med mockade repositories.

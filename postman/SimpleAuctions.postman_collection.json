@@ -317,6 +317,41 @@
           ]
         },
         {
+          "name": "06b Mina auktioner (säljare)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "auctions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel S1–S3: säljaren ser sin nya auktion, utan bud och utan vinnare.",
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get(\"auctionId\"));",
+                  "const row = pm.response.json().find(a => a.auctionId === id);",
+                  "pm.test(\"Min nya auktion finns i listan\", () => pm.expect(row).to.not.be.undefined);",
+                  "pm.test(\"Pågående, 0 bud och ingen vinnare\", () => { pm.expect(row.ended).to.eql(false); pm.expect(row.bidCount).to.eql(0); pm.expect(row.winnerId).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "07 Logga in som köpare",
           "request": {
             "method": "POST",
@@ -581,6 +616,37 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14b Mina auktioner utan inloggning (nekas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "auctions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel S1: kräver inloggning.",
                   "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
                 ]
               }
