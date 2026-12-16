@@ -38,7 +38,19 @@ public class MyBidsTests
         var row = Assert.Single(result);
         Assert.Equal(1, row.AuctionId);
     }
+    // M2: Om bara andra har budat ska min lista vara tom.
+    [Fact]
+    public void Summarize_ReturnsEmpty_WhenOnlyOtherHasBids()
+    {
+        // Arrange: en aktiv auktion där bara någon annan har budat
+        var bids = new[] { BidBy(Other, 1, 100m) };
 
+        // Act
+        var result = MyBids.Summarize(Me, [Active(1)], bids, Now);
+
+        // Assert
+        Assert.Empty(result);
+    }
     // M4: de fyra statusvärdena.
     [Fact]
     public void Summarize_IsLeading_WhenActiveAndMyBidIsHighest()
@@ -49,6 +61,7 @@ public class MyBidsTests
 
         Assert.Equal("Leading", row.Status);
     }
+
 
     [Fact]
     public void Summarize_IsOutbid_WhenActiveAndOtherBidIsHigher()
