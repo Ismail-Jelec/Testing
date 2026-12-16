@@ -45,11 +45,13 @@ Senaste CI-körningarna på `main` och PR-brancher: alla gröna (6/6).
 | Bygga + enhets-, integrations- och API-tester | Finns |
 | Testdatabas i pipeline (MySQL-container) | Finns |
 | Testresultat som artefakt | Finns (`testresultat`) |
-| Statisk kodanalys | Saknas |
-| Dependency gate | Saknas |
+| Statisk kodanalys | Finns: jobbet `codeql` (tillagt 14/12, PR #8) |
+| Dependency gate | Finns: jobbet `dependency-gate`, stoppar vid High/Critical. Verifierad med avsiktligt sårbart paket (CI #14) |
 | Deploy till molntjänst efter godkända kontroller | Saknas |
 | Secrets för driftmiljö | Saknas (lokalt används user-secrets) |
 | Identifierad säkerhetsrisk + åtgärd | Saknas |
+| Skyddsregel för `main` | Finns: kräver 1 godkännande och grön `build-and-test` |
+
 
 ## 5. Dokumentation
 

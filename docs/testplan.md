@@ -35,10 +35,18 @@
 | 2026-12-14 | Integrationstester (före B2 i `BidRepository`) | 4 | 3 | 1 | Förväntat rött: lägre bud sparades. Felet låg i koden, inte i testet |
 | 2026-12-16 | Enhetstester (före R6 i `AuctionCancellation`) | 14 | 13 | 1 | Förväntat rött: `Validate` returnerade null för icke-admin. Felet låg i koden, inte i testet. Commit `68e4361` |
 | 2026-12-16 | Enhetstester (efter R6) | 14 | 14 | 0 | Admin-kontroll i `AuctionCancellation.Validate` |
+| 2026-12-16 | Enhetstester (före R6 avslutad auktion) | 15 | 14 | 1 | Förväntat rött: avslutad auktion kunde avbrytas |
+| 2026-12-16 | Enhetstester (efter R6 avslutad auktion) | 15 | 15 | 0 | Kontroll `EndTime <= now`, samma gräns som `AuctionListing` |
 | 2026-12-14 | Alla (efter B2–B6) | 24 | 24 | 0 | 18 enhetstester + 6 integrationstester, commit `7105203` |
 | 2026-12-14 | Enhetstester med avsiktlig feländring | 18 | 17 | 1 | Se avsnitt 8 |
 | 2026-12-14 | Enhetstester efter återställning | 18 | 18 | 0 | Regressionskörning efter att feländringen togs bort |
 | 2026-12-16 | Verifiering av driftsatt API (Render) | 1 | 1 | 0 | `GET https://simple-auctions-2h45.onrender.com/` svarade 200 `{"message":"Simple Auctions API"}`. Databas ej ansluten än |
+| 2026-12-16 | Enhetstester (före M2–M6, `MyBids`) | – | – | – | Förväntat rött: kompilerade inte eftersom `MyBids` saknades. Commit `a0b1f78` |
+| 2026-12-16 | Enhetstester (efter M2–M6) | 21 | 21 | 0 | Commit `ae7aba9` |
+| 2026-12-16 | Enhetstester med avsiktlig feländring (M5) | 21 | 20 | 1 | Se avsnitt 8 |
+| 2026-12-16 | Enhetstester (eget test, tom lista) | 22 | 22 | 0 | Commit `e3032b3` |
+| 2026-12-16 | Enhetstester (efter endpoint M1) | 24 | 24 | 0 | Commit `dd052ba` |
+| 2026-12-16 | Alla tester i CI (PR #12) | – | alla | 0 | Integrationstester för `GetByBuyer` kördes mot MySQL i CI |
 
 ## 5. Avvikelser
 
@@ -47,6 +55,9 @@ Se [observationer.md](observationer.md).
 ## 6. Kvarvarande begränsningar och risker
 
 - Samtidiga bud (B2): två anrop kan läsa samma högsta bud innan något sparas. Hanteras inte.
+- Avsiktlig feländring (R6, 2026-12-16, Ayaan):
+  - `!isAdmin` → `isAdmin`: upptäcktes av `Validate_ReturnsError_WhenUserIsNotAdmin` (rött). Testet fungerar.
+  - `EndTime <= now` → `EndTime < now`: upptäcktes inte, alla tester gröna. Gränsvärdet "sluttid exakt nu" saknar test. Förslag: lägg till ett test där `EndTime == now`.
 - _fylls i mot slutet_
 
 ## 7. Paritet mellan regler, kod, tester och dokumentation
@@ -56,6 +67,14 @@ Se [observationer.md](observationer.md).
 **Åtgärd:** `rules.md` uppdaterades så att B2 är "högre än högsta bud" med gränsfall, och minsta höjning flyttades till B8. Samtidigt uppdaterades `testmanus.md` (TM-01), `observationer.md` (rad 3), denna testplan och `inventering.md` (A3).
 
 **Kontroll av AI-genererad kod:** Testerna skrevs före koden och kördes rött innan regeln implementerades, så vi såg att de faktiskt kan upptäcka felet.
+
+### Albin: CI-säkerhet och mina bud
+
+**Exempel 2026-12-16 (Albin):** Efter att dependency gate och CodeQL lagts till i CI (PR #8) och endpointen för mina bud mergats (PR #12) stämde dokumentationen inte längre med koden. README beskrev bara jobbet `build-and-test`, och `inventering.md` sa fortfarande att statisk analys och dependency gate saknades. Endpointen `GET /api/users/me/bids` fanns inte heller med i README:s lista över endpoints.
+
+**Åtgärd:** Jag gick igenom README, inventeringen och testplanen och ändrade det som inte stämde. I README lade jag till de nya CI-jobben och min endpoint. I inventeringen ändrade jag "Saknas" till "Finns" för statisk analys och dependency gate, och lade till skyddsregeln. I testplanen lade jag in mina testresultat och min feländring. Allt gjordes i samma PR.
+
+**Lärdom:** Dokumentationen borde ha uppdaterats i samma PR som koden. Nu var den fel i två dagar, och den som läste inventeringen fick intrycket att pipelinen saknade säkerhetskontroller. Framöver kan det vara bra att uppdatera dokumentation i samma PR som koden, innan den mergas.
 
 ## 8. Avsiktlig feländring
 
@@ -69,4 +88,11 @@ Se [observationer.md](observationer.md).
 **Slutsats:** gränsvärdestestet för lika bud fångar felet, medan testerna för lägre (50 mot 100) och högre (101 mot 100) bud inte gör det. Det visar varför gränsvärdet behöver ett eget testfall. Felet låg i koden (avsiktligt), inte i testet eller testdatan.
 
 **Återställning:** ändringen togs bort med `git checkout`, och en ny körning gav 18 av 18 godkända. Feländringen committades aldrig.
+
+### Albin: regel M5
+**Ändring (2026-12-16, Albin):** i `SimpleAuctions/Rules/MyBids.cs` byttes `now >= auction.EndTime` mot `now > auction.EndTime` (regel M5). En auktion som slutar exakt nu räknades då felaktigt som pågående.
+
+**Resultat:** 21 tester, **1 misslyckat**: `Summarize_CountsAuctionAsEnded_WhenEndTimeEqualsNow`. De andra åtta testerna för mina bud gick igenom, eftersom deras sluttider ligger långt från gränsen.
+
+**Slutsats:** bara gränsvärdestestet fångade felet. Jag återställde med `git restore`, sedan blev det korrekt igen, 21 av 21 gröna.
 

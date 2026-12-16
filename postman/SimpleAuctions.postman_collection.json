@@ -308,7 +308,9 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "const id = Number(pm.collectionVariables.get(\"auctionId\"));",
-                  "pm.test(\"Nya auktionen finns i listan\", () => pm.expect(pm.response.json().some(a => a.id === id)).to.eql(true));"
+                  "pm.test(\"Nya auktionen finns i listan\", () => pm.expect(pm.response.json().some(a => a.id === id)).to.eql(true));",
+                  "pm.test(\"Listan innehåller bara pågående auktioner\", () => { const now = new Date(); pm.response.json().forEach(a => pm.expect(new Date(a.endTime) > now).to.eql(true)); });",
+                  "pm.test(\"Listan är sorterad på sluttid, den som slutar först först\", () => { const times = pm.response.json().map(a => new Date(a.endTime).getTime()); pm.expect(times).to.eql([...times].sort((x, y) => x - y)); });"
                 ]
               }
             }
