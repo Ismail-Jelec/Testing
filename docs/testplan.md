@@ -36,6 +36,9 @@
 | 2026-12-14 | Alla (efter B2) | 15 | _fyll i_ | _fyll i_ | Kör `dotnet test` |
 | 2026-12-16 | Enhetstester (före R6 i `AuctionCancellation`) | 14 | 13 | 1 | Förväntat rött: `Validate` returnerade null för icke-admin. Felet låg i koden, inte i testet. Commit `68e4361` |
 | 2026-12-16 | Enhetstester (efter R6) | 14 | 14 | 0 | Admin-kontroll i `AuctionCancellation.Validate` |
+| 2026-12-16 | Enhetstester (före R6 avslutad auktion) | 15 | 14 | 1 | Förväntat rött: avslutad auktion kunde avbrytas |
+| 2026-12-16 | Enhetstester (efter R6 avslutad auktion) | 15 | 15 | 0 | Kontroll `EndTime <= now`, samma gräns som `AuctionListing` |
+
 ## 5. Avvikelser
 
 Se [observationer.md](observationer.md).
@@ -43,6 +46,9 @@ Se [observationer.md](observationer.md).
 ## 6. Kvarvarande begränsningar och risker
 
 - Samtidiga bud (B2): två anrop kan läsa samma högsta bud innan något sparas. Hanteras inte.
+- Avsiktlig feländring (R6, 2026-12-16, Ayaan):
+  - `!isAdmin` → `isAdmin`: upptäcktes av `Validate_ReturnsError_WhenUserIsNotAdmin` (rött). Testet fungerar.
+  - `EndTime <= now` → `EndTime < now`: upptäcktes inte, alla tester gröna. Gränsvärdet "sluttid exakt nu" saknar test. Förslag: lägg till ett test där `EndTime == now`.
 - _fylls i mot slutet_
 
 ## 7. Paritet mellan regler, kod, tester och dokumentation
