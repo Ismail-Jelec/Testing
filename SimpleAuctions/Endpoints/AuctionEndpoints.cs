@@ -22,7 +22,13 @@ public static class AuctionEndpoints
             var category = string.IsNullOrWhiteSpace(data.Category) ? "Övrigt" : data.Category.Trim();
             if (category.Length > 50)
                 return Results.BadRequest(new { message = "Category can be at most 50 characters." });
-            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, category);
+            var description = data.Description?.Trim() ?? "";
+            if (description.Length > 1000)
+                return Results.BadRequest(new { message = "Description can be at most 1000 characters." });
+            if (data.StartPrice < 0 || data.StartPrice > 9_999_999_999.99m)
+                return Results.BadRequest(new { message = "startPrice must be 0 or more." });
+            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, category,
+                description, data.StartPrice);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
 
