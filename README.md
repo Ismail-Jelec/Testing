@@ -36,7 +36,13 @@ export TEST_DB_CONNECTION="Server=77.42.0.155;Port=3366;Database=user06_test;Use
 dotnet test SimpleAuctions.IntegrationTests
 ```
 
-**CI:** `.github/workflows/ci.yml` körs vid push och pull request mot `main`. Den bygger, kör enhets-, integrations- och API-tester mot en MySQL-container och laddar upp testresultaten som artefakten `testresultat`.
+**CI:** `.github/workflows/ci.yml` körs vid push och pull request mot `main`. Tre jobb körs parallellt:
+
+- `build-and-test`: bygger och kör enhets-, integrations- och API-tester mot en MySQL-container. Testresultaten laddas upp som artefakten `testresultat`.
+- `dependency-gate`: kontrollerar alla NuGet-paket, även indirekta, mot kända sårbarheter. Regel: leveransen stoppas om något paket har en sårbarhet med allvarlighetsgrad High eller Critical. Rapporten sparas som artefakten `beroenderapport`.
+- `codeql`: statisk kodanalys av C#-koden. Fynd visas under Security → Code scanning.
+
+`main` är skyddad: en pull request kräver ett godkännande och att `build-and-test` är grön.
 
 ## Struktur
 
@@ -89,6 +95,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | POST | /api/auctions | Skapa auktion |
 | GET | /api/auctions/{id}/bids | Visa öppna bud |
 | POST | /api/auctions/{id}/bids | Lägg bud |
+| GET | /api/users/me/bids | Auktioner jag budat på, med status (inloggning krävs) |
 
 Exempel på request bodies:
 
