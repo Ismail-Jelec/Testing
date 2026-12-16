@@ -67,6 +67,14 @@ Se [observationer.md](observationer.md).
 
 **Kontroll av AI-genererad kod:** Testerna skrevs före koden och kördes rött innan regeln implementerades, så vi såg att de faktiskt kan upptäcka felet.
 
+### Albin: CI-säkerhet och mina bud
+
+**Exempel 2026-12-16 (Albin):** Efter att dependency gate och CodeQL lagts till i CI (PR #8) och endpointen för mina bud mergats (PR #12) stämde dokumentationen inte längre med koden. README beskrev bara jobbet `build-and-test`, och `inventering.md` sa fortfarande att statisk analys och dependency gate saknades. Endpointen `GET /api/users/me/bids` fanns inte heller med i README:s lista över endpoints.
+
+**Åtgärd:** Jag gick igenom README, inventeringen och testplanen och ändrade det som inte stämde. I README lade jag till de nya CI-jobben och min endpoint. I inventeringen ändrade jag "Saknas" till "Finns" för statisk analys och dependency gate, och lade till skyddsregeln. I testplanen lade jag in mina testresultat och min feländring. Allt gjordes i samma PR.
+
+**Lärdom:** Dokumentationen borde ha uppdaterats i samma PR som koden. Nu var den fel i två dagar, och den som läste inventeringen fick intrycket att pipelinen saknade säkerhetskontroller. Framöver kan det vara bra att uppdatera dokumentation i samma PR som koden, innan den mergas.
+
 ## 8. Avsiktlig feländring
 
 **Syfte:** kontrollera att testerna faktiskt upptäcker ett fel i budregeln B2, och inte bara går igenom.
