@@ -14,9 +14,8 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 |---|---|---|
 | A1 | Vem får registrera sig? | Att bestämma |
 | A2 | Vem får skapa auktioner? | Att bestämma |
-| A3 | Vilka åtgärder kräver admin? (t.ex. avbryta auktion) | Att bestämma |
-| A4 | Hur blir en användare admin? (t.ex. seedad i testdata) | Att bestämma |
-
+| A3 | Endast admin får avbryta en auktion. | Under arbete (branch `feature/admin-avbryt`) |
+| A4 | En användare är admin om `users.is_admin = 1`. Admin seedas i testdata, det finns inget API för att bli admin. | Under arbete (branch `feature/admin-avbryt`) |
 ## Auktioner
 
 | ID | Regel | Status |
