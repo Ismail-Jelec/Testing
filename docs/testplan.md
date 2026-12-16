@@ -48,6 +48,7 @@
 | 2026-12-16 | Enhetstester (efter endpoint M1) | 24 | 24 | 0 | Commit `dd052ba` |
 | 2026-12-16 | Alla tester i CI (PR #12) | – | alla | 0 | Integrationstester för `GetByBuyer` kördes mot MySQL i CI |
 | 2026-12-16 | Driftsatt API mot databas (Render) | 1 | 1 | 0 | `GET https://simple-auctions-2h45.onrender.com/api/auctions` returnerade auktioner från `user06`. Connection string som miljövariabel i Render |
+| 2026-12-16 | CI-driftsättning efter merge till main | 1 | 1 | 0 | `deploy`-jobbet körde efter gröna kontroller och verifierade `GET /` på Render |
 
 ## 5. Avvikelser
 
@@ -56,7 +57,7 @@ Se [observationer.md](observationer.md).
 ## 6. Kvarvarande begränsningar och risker
 
 - Samtidiga bud (B2): två anrop kan läsa samma högsta bud innan något sparas. Hanteras inte.
-- Avsiktlig feländring (R6, 2026-12-16,):
+- Avsiktlig feländring (R6, 2026-12-16):
   - `!isAdmin` → `isAdmin`: upptäcktes av `Validate_ReturnsError_WhenUserIsNotAdmin` (rött). Testet fungerar.
   - `EndTime <= now` → `EndTime < now`: upptäcktes inte, alla tester gröna. Gränsvärdet "sluttid exakt nu" saknar test. Förslag: lägg till ett test där `EndTime == now`.
 - Säkerhetsrisk: inloggningen `POST /api/auth/login` har ingen begränsning av antal försök, så lösenord kan gissas obegränsat (brute force). Nu när API:et är publikt på Render är risken större. Åtgärd: lägg till rate limiting med ASP.NET Cores inbyggda `RateLimiter`, t.ex. max 5 försök per minut per IP.
