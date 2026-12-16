@@ -524,6 +524,34 @@
             }
           ]
         },
+                {
+          "name": "09b Mina bud (köpare)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/bids",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me", "bids"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel M1–M4: köparen ser auktionen den budat på, och leder.",
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get(\"auctionId\"));",
+                  "const row = pm.response.json().find(a => a.auctionId === id);",
+                  "pm.test(\"Auktionen jag budat på finns i listan\", () => pm.expect(row).to.not.be.undefined);",
+                  "pm.test(\"Mitt högsta bud är 100 och jag leder\", () => { pm.expect(row.myHighestBid).to.eql(100); pm.expect(row.status).to.eql(\"Leading\"); pm.expect(row.ended).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "10 Visa bud",
           "request": {
@@ -696,6 +724,30 @@
                 "type": "text/javascript",
                 "exec": [
                   "// Regel S1: kräver inloggning.",
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+                {
+          "name": "14c Mina bud utan inloggning (nekas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/bids",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me", "bids"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel M1: kräver inloggning.",
                   "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
                 ]
               }
