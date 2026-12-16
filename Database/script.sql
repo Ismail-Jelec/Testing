@@ -28,3 +28,19 @@ CREATE TABLE IF NOT EXISTS bids (
     FOREIGN KEY (auction_id) REFERENCES auctions(id),
     INDEX auction_amount (auction_id, amount)
 ) ENGINE=InnoDB;
+
+-- Regel A4: en användare är admin om den finns i den här tabellen.
+-- Egen tabell så att users inte behöver ändras. Admin skapas med SQL, det finns inget API för det.
+CREATE TABLE IF NOT EXISTS admins (
+    user_id INT PRIMARY KEY,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- Regel R6: avbrutna auktioner. En rad per auktion, så samma auktion kan inte avbrytas två gånger.
+CREATE TABLE IF NOT EXISTS auction_cancellations (
+    auction_id INT PRIMARY KEY,
+    cancelled_at DATETIME(6) NOT NULL COMMENT 'UTC',
+    cancelled_by INT NOT NULL,
+    FOREIGN KEY (auction_id) REFERENCES auctions(id),
+    FOREIGN KEY (cancelled_by) REFERENCES users(id)
+) ENGINE=InnoDB;
