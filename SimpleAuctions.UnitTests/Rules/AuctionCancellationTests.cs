@@ -17,4 +17,14 @@ public class AuctionCancellationTests
 
         Assert.NotNull(error);
     }
+
+    [Fact]
+    public void Validate_ReturnsError_WhenAuctionHasEnded()
+    {
+        var auction = new Auction(1, "Testsak", Now.AddDays(-1), SellerId: 2);
+
+        string? error = AuctionCancellation.Validate(isAdmin: true, auction, Now);
+
+        Assert.NotNull(error);
+    }
 }
