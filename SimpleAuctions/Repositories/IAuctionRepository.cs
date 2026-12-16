@@ -6,5 +6,5 @@ public interface IAuctionRepository
 {
     Task<List<Auction>> GetAll();
     Task<Auction?> GetById(int id);
-    Task<Auction> Create(string name, DateTimeOffset endTime, int sellerId);
+    Task<Auction> Create(string name, DateTimeOffset endTime, int sellerId, string category = "Övrigt");
 }
