@@ -14,9 +14,8 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 |---|---|---|
 | A1 | Vem får registrera sig? | Att bestämma |
 | A2 | Vem får skapa auktioner? | Att bestämma |
-| A3 | Vilka åtgärder kräver admin? (t.ex. avbryta auktion) | Att bestämma |
-| A4 | Hur blir en användare admin? (t.ex. seedad i testdata) | Att bestämma |
-
+| A3 | Endast admin får avbryta en auktion. | Under arbete (branch `feature/admin-avbryt`) |
+| A4 | En användare är admin om `users.is_admin = 1`. Admin seedas i testdata, det finns inget API för att bli admin. | Under arbete (branch `feature/admin-avbryt`) |
 ## Auktioner
 
 | ID | Regel | Status |
@@ -26,18 +25,30 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 | R3 | Status: ej påbörjad / pågående / avslutad / avbruten – hur härleds den? | Att bestämma |
 | R4 | Sortering av aktiva auktioner (sluttid, pris, antal bud) | Att bestämma |
 | R5 | Filtrering (kategori, status) | Att bestämma |
+| R6 | Admin kan avbryta en pågående auktion. En avslutad eller redan avbruten auktion kan inte avbrytas. Svar: 401 om ej inloggad, 403 om ej admin, 404 om auktionen saknas, 400 om den redan är avslutad/avbruten. | Under arbete (branch `feature/admin-avbryt`) |
 
 ## Bud
 
 | ID | Regel | Status |
 |---|---|---|
 | B1 | Giltigt första bud: minst startpriset? | Att bestämma |
-| B2 | Minsta höjning jämfört med högsta bud (t.ex. 10 kr) | Att bestämma |
-| B3 | Belopp: positivt, högst två decimaler | Finns i startprojektet (decimaler) |
-| B4 | Får säljaren buda på egen auktion? | Att bestämma |
-| B5 | Bud exakt vid sluttiden – giltigt eller inte? | Att bestämma |
-| B6 | Bud på avslutad eller avbruten auktion | Att bestämma |
+| B2 | Ett bud måste vara **högre än** nuvarande högsta bud. Ett bud lika med högsta bud nekas. Saknar auktionen bud godtas budet (se B1 för minsta första bud). | Implementerad: `BidRules` + `BidRepository.Create` |
+| B3 | Beloppet måste vara **större än 0** och ha högst två decimaler. 0 och negativa belopp nekas med 400. | Implementerad: `BidRules.Validate(amount)` |
+| B4 | Säljaren får **inte** buda på sin egen auktion. Bud från säljaren nekas med 400 och sparas inte. | Implementerad: `BidRules` + `BidRepository.Create` |
+| B5 | Ett bud som kommer **exakt vid sluttiden** är **inte** giltigt. Auktionen räknas som avslutad från och med sluttiden (samma som `ended` i GET auktion). | Implementerad: `BidRules` + `BidRepository.Create` |
+| B6 | Bud på en **avslutad** auktion nekas med 400 och sparas inte. (Avbruten auktion: kommer med admin-funktionen.) | Implementerad: `BidRules` + `BidRepository.Create` |
 | B7 | Får man höja sitt eget högsta bud? | Att bestämma |
+| B8 | Minsta höjning jämfört med högsta bud (t.ex. 10 kr) | Att bestämma |
+
+### Gränsfall för B2
+
+| Fall | Beteende | Verifieras av |
+|---|---|---|
+| Bud lägre än högsta bud (50 mot 100) | Nekas, 400, sparas inte | Enhetstest + integrationstest |
+| Bud lika med högsta bud (100 mot 100) | Nekas – det först inkomna budet står kvar | Enhetstest |
+| Bud högre än högsta bud (101 mot 100) | Godtas | Enhetstest + integrationstest |
+| Inga bud på auktionen | Godtas | Enhetstest |
+| Två bud samtidigt | **Ej hanterat.** Båda anropen kan läsa samma högsta bud innan något sparas, så båda kan godtas. Kvarvarande risk. | – |
 
 ## Avslut och vinnare
 
@@ -51,3 +62,14 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 ## Avgränsningar
 
 - Betalningar och fullständig kontohantering ingår inte.
+
+## Mina bud (funktion 10, Albin)
+
+| ID | Regel | Status |
+|---|---|---|
+| M1 | `GET /api/users/me/bids` kräver inloggning, annars 401 | Implementeras |
+| M2 | Listan visar varje auktion där användaren lagt minst ett bud, en gång per auktion, även avslutade | Implementeras |
+| M3 | Per auktion visas: id, namn, sluttid, om den är avslutad, mitt högsta bud och auktionens högsta bud | Implementeras |
+| M4 | Status: pågående och mitt bud högst → `Leading`. Pågående och annans bud högre → `Outbid`. Avslutad och mitt bud högst → `Won`. Avslutad och annans bud högre → `Lost`. | Implementeras |
+| M5 | En auktion räknas som avslutad när nuvarande tid är lika med eller senare än sluttiden (samma som `GET /api/auctions/{id}`) | Implementeras |
+| M6 | Sorteras på sluttid, den som slutar först överst | Implementeras |
