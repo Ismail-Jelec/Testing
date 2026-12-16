@@ -49,6 +49,8 @@
 | 2026-12-16 | Alla tester i CI (PR #12) | – | alla | 0 | Integrationstester för `GetByBuyer` kördes mot MySQL i CI |
 | 2026-12-16 | Driftsatt API mot databas (Render) | 1 | 1 | 0 | `GET https://simple-auctions-2h45.onrender.com/api/auctions` returnerade auktioner från `user06`. Connection string som miljövariabel i Render |
 | 2026-12-16 | CI-driftsättning efter merge till main | 1 | 1 | 0 | `deploy`-jobbet körde efter gröna kontroller och verifierade `GET /` på Render |
+| 2026-12-16 | Alla (före mina auktioner) | – | – | – | Rött: byggfel eftersom `MyAuctions`, `GetBySeller` och `GetMyAuctionsAsync` saknades. Commit `3eef67f` |
+| 2026-12-16 | Alla (efter mina auktioner, S1–S6) | 55 | 55 | 0 | 8 nya enhetstester + 1 nytt integrationstest. Commit `c366f1f` |
 
 ## 5. Avvikelser
 

@@ -22,9 +22,9 @@ Senaste CI-körningarna på `main` och PR-brancher: alla gröna (6/6).
 | Visa auktion med budhistorik, pågående/avslutad, vinnare | Finns |
 | Filtrera på kategori/status | Saknas (kategori finns inte i databasen) |
 | Skapa auktion med beskrivning, startpris, sluttid | Delvis: namn och sluttid, ingen beskrivning eller startpris |
-| Se egna auktioner | Saknas |
+| Se egna auktioner | Finns sedan 16/12: `GET /api/users/me/auctions` (regler S1–S6) |
 | Lägga bud som inloggad | Finns |
-| Se auktioner man budat på | Saknas |
+| Se auktioner man budat på | Finns sedan 16/12: `GET /api/users/me/bids` (regler M1–M6) |
 | Admin-åtgärd (t.ex. avbryta auktion) | Saknas (ingen admin-roll) |
 
 ## 3. Kända avvikelser och risker
@@ -63,12 +63,12 @@ Senaste CI-körningarna på `main` och PR-brancher: alla gröna (6/6).
 | `docs/testmanus.md` | Mall, ej ifylld |
 | `docs/arbetsfordelning.md` | Mall, ej ifylld |
 | README | Uppdaterad med start och tester, saknar deploy-adress |
-| AI-paritetsexempel, avsiktlig feländring | Saknas |
+| AI-paritetsexempel, avsiktlig feländring | Finns: `docs/testplan.md` avsnitt 7 och 8 |
 
 ## 6. Teknisk skuld
 
 - `UserRepository` saknar interface och kan inte mockas i enhetstester.
-- Integrationstester finns bara för `AuctionRepository`, inte för bud eller användare.
+- Integrationstester finns för `AuctionRepository` och `BidRepository.GetByBuyer` (16/12), men inte för användare.
 - Budregler kontrolleras inne i `BidRepository` (blandat med SQL), vilket gör dem svårare att testa isolerat.
 
 ## 7. Manuell kontra automatiserad testning
