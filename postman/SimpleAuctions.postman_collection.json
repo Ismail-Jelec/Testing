@@ -316,6 +316,55 @@
             }
           ]
         },
+                {
+          "name": "06b Lista avslutade auktioner",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=ended",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auctions"],
+              "query": [{ "key": "status", "value": "ended" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bara avslutade auktioner\", () => { const now = new Date(); pm.response.json().forEach(a => pm.expect(new Date(a.endTime) <= now).to.eql(true)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06c Lista med ogiltig status nekas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=banan",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auctions"],
+              "query": [{ "key": "status", "value": "banan" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "07 Logga in som köpare",
           "request": {
