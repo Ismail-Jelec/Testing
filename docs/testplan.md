@@ -47,6 +47,8 @@
 | 2026-12-16 | Enhetstester (eget test, tom lista) | 22 | 22 | 0 | Commit `e3032b3` |
 | 2026-12-16 | Enhetstester (efter endpoint M1) | 24 | 24 | 0 | Commit `dd052ba` |
 | 2026-12-16 | Alla tester i CI (PR #12) | – | alla | 0 | Integrationstester för `GetByBuyer` kördes mot MySQL i CI |
+| 2026-12-16 | Alla (före mina auktioner) | – | – | – | Rött: byggfel eftersom `MyAuctions`, `GetBySeller` och `GetMyAuctionsAsync` saknades. Commit `3eef67f` |
+| 2026-12-16 | Alla (efter mina auktioner, S1–S6) | 55 | 55 | 0 | 8 nya enhetstester + 1 nytt integrationstest. Commit `c366f1f` |
 
 ## 5. Avvikelser
 

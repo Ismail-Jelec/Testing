@@ -56,3 +56,20 @@
 - **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: _kör i Postman och fyll i_
 - **Automatiserat?** Ja – enhetstester för exakt vid, efter och strax före sluttiden; integrationstest `BidRepositoryTests.Create_ReturnsError_WhenAuctionHasEnded`. Gränsvärdet (exakt vid sluttiden) testas bara på enhetsnivå, eftersom tiden inte går att styra exakt i ett API-test.
 
+## TM-05: Mina auktioner visar egna auktioner och kräver inloggning
+
+- **Krav:** S1, S2, S3
+- **Förutsättningar:** Säljaren har skapat en auktion och är inloggad
+- **Testdata:** Auktionen från steg 05 i Postman-mappen "1 Happy path"
+- **Steg:**
+  1. POST /api/auth/login som säljaren
+  2. GET /api/users/me/auctions
+  3. DELETE /api/auth/login (logga ut)
+  4. GET /api/users/me/auctions igen
+- **Förväntat resultat:** Steg 2: 200 och den egna auktionen finns i listan med `ended: false`, `bidCount: 0` och `winnerId: null`. Steg 4: 401.
+- **Faktiskt resultat:** _kör i Postman och fyll i_
+- **Automatiserat?** Ja:
+  - API-test: Postman "06b Mina auktioner (säljare)" och "14b Mina auktioner utan inloggning (nekas)", körs i CI med Newman
+  - Enhetstester: `MyAuctionsTests` (regeln, inklusive gränsvärdet exakt vid sluttiden) och `MyAuctionsEndpointTests` (401 och 200 med mock)
+  - Integrationstest: `AuctionRepositoryTests.GetBySeller_ReturnsOnlyThatSellersAuctions_IncludingEnded`
+

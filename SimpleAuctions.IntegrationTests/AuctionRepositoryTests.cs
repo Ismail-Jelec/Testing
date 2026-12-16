@@ -37,4 +37,21 @@ public class AuctionRepositoryTests(TestDatabaseFixture database) : IAsyncLifeti
 
         Assert.Null(fetched);
     }
+
+    // Regel S2 i databasen: GetBySeller hämtar säljarens alla auktioner, även avslutade, men inga andras.
+    [Fact]
+    public async Task GetBySeller_ReturnsOnlyThatSellersAuctions_IncludingEnded()
+    {
+        var future = new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var past = new DateTimeOffset(2020, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var ongoing = await repository.Create("Pågående", future, sellerId: 1);
+        var ended = await repository.Create("Avslutad", past, sellerId: 1);
+        await repository.Create("Någon annans", future, sellerId: 2);
+
+        var mine = await repository.GetBySeller(1);
+
+        Assert.Equal(2, mine.Count);
+        Assert.Contains(ongoing, mine);
+        Assert.Contains(ended, mine);
+    }
 }
