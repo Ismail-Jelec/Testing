@@ -1,4 +1,5 @@
 using SimpleAuctions.Repositories;
+using SimpleAuctions.Rules;
 
 namespace SimpleAuctions.Endpoints;
 
@@ -6,9 +7,29 @@ public static class AdminEndpoints
 {
     // Regel R6: admin avbryter en pågående auktion.
     // Utbruten till en namngiven metod så att den kan enhetstestas med mockade repositories.
-    public static Task<IResult> CancelAuctionAsync(int id, int? userId, IAuctionRepository auctions,
+    public static async Task<IResult> CancelAuctionAsync(int id, int? userId, IAuctionRepository auctions,
         ICancellationRepository cancellations, DateTimeOffset now)
     {
-        return Task.FromResult(Results.Ok());
+        if (userId is null)
+            return Results.Unauthorized();
+
+        bool isAdmin = await cancellations.IsAdmin(userId.Value);
+        if (!isAdmin)
+            return Results.Json(new { message = "Only admins can cancel auctions." },
+                statusCode: StatusCodes.Status403Forbidden);
+
+        var auction = await auctions.GetById(id);
+        if (auction is null)
+            return Results.NotFound();
+
+        if (await cancellations.IsCancelled(id))
+            return Results.BadRequest(new { message = "Auction is already cancelled." });
+
+        string? error = AuctionCancellation.Validate(isAdmin, auction, now);
+        if (error is not null)
+            return Results.BadRequest(new { message = error });
+
+        await cancellations.Cancel(id, userId.Value, now);
+        return Results.Ok(new { auctionId = id, cancelledAt = now });
     }
 }
