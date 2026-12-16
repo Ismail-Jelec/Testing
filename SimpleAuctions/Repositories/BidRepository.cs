@@ -72,4 +72,24 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         var bid = new Bid(checked((int)insert.LastInsertedId), amount, now, buyerId, auctionId);
         return (bid, null, true);
     }
+
+
+    // M1: alla bud som en användare har lagt, oavsett auktion.
+    public async Task<List<Bid>> GetByBuyer(int buyerId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+            SELECT id, amount, time, buyer_id, auction_id FROM bids
+            WHERE buyer_id = @buyer ORDER BY auction_id, amount DESC;
+            """, connection);
+        command.Parameters.AddWithValue("@buyer", buyerId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<Bid> bids = [];
+        while (await reader.ReadAsync())
+            bids.Add(new Bid(reader.GetInt32("id"), reader.GetDecimal("amount"),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("time"), DateTimeKind.Utc)),
+                reader.GetInt32("buyer_id"), reader.GetInt32("auction_id")));
+        return bids;
+    }
 }

@@ -80,3 +80,41 @@ jobs:
           path: |
             test-results/
             api.log
+
+
+  dependency-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      # Regel: blockera om något paket har en sårbarhet med allvarlighetsgrad High eller Critical.
+      - name: Kontrollera sårbara paket
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -qE "\b(High|Critical)\b" vulnerable.txt; then
+            echo "::error::Sårbart beroende (High/Critical) hittat – leverans stoppas."
+            exit 1
+          fi
+      - name: Spara rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beroenderapport
+          path: vulnerable.txt
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
