@@ -47,6 +47,8 @@
 | 2026-12-16 | Enhetstester (eget test, tom lista) | 22 | 22 | 0 | Commit `e3032b3` |
 | 2026-12-16 | Enhetstester (efter endpoint M1) | 24 | 24 | 0 | Commit `dd052ba` |
 | 2026-12-16 | Alla tester i CI (PR #12) | – | alla | 0 | Integrationstester för `GetByBuyer` kördes mot MySQL i CI |
+| 2026-12-16 | Driftsatt API mot databas (Render) | 1 | 1 | 0 | `GET https://simple-auctions-2h45.onrender.com/api/auctions` returnerade auktioner från `user06`. Connection string som miljövariabel i Render |
+| 2026-12-16 | CI-driftsättning efter merge till main | 1 | 1 | 0 | `deploy`-jobbet körde efter gröna kontroller och verifierade `GET /` på Render |
 | 2026-12-16 | Alla (före mina auktioner) | – | – | – | Rött: byggfel eftersom `MyAuctions`, `GetBySeller` och `GetMyAuctionsAsync` saknades. Commit `3eef67f` |
 | 2026-12-16 | Alla (efter mina auktioner, S1–S6) | 55 | 55 | 0 | 8 nya enhetstester + 1 nytt integrationstest. Commit `c366f1f` |
 
@@ -57,11 +59,11 @@ Se [observationer.md](observationer.md).
 ## 6. Kvarvarande begränsningar och risker
 
 - Samtidiga bud (B2): två anrop kan läsa samma högsta bud innan något sparas. Hanteras inte.
-- Avsiktlig feländring (R6, 2026-12-16, Ayaan):
+- Avsiktlig feländring (R6, 2026-12-16):
   - `!isAdmin` → `isAdmin`: upptäcktes av `Validate_ReturnsError_WhenUserIsNotAdmin` (rött). Testet fungerar.
   - `EndTime <= now` → `EndTime < now`: upptäcktes inte, alla tester gröna. Gränsvärdet "sluttid exakt nu" saknar test. Förslag: lägg till ett test där `EndTime == now`.
 - Säkerhetsrisk: inloggningen `POST /api/auth/login` har ingen begränsning av antal försök, så lösenord kan gissas obegränsat (brute force). Nu när API:et är publikt på Render är risken större. Åtgärd: lägg till rate limiting med ASP.NET Cores inbyggda `RateLimiter`, t.ex. max 5 försök per minut per IP.
-- **Secrets:Render Deploy Hook ligger i GitHub Secrets ("RENDER_DEPLOY_HOOK_URL") och databasens connection string i Renders miljövariabler, aldrig i koden. Containern körs som icke-root-användare (`USER $APP_UID`).
+- Secrets: Render Deploy Hook ligger i GitHub Secrets (`RENDER_DEPLOY_HOOK_URL`) och databasens connection string i Renders miljövariabler, aldrig i koden. Containern körs som icke-root-användare (`USER $APP_UID`).
 - _fylls i mot slutet_
 
 ## 7. Paritet mellan regler, kod, tester och dokumentation
