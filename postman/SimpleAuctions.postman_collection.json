@@ -308,7 +308,93 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "const id = Number(pm.collectionVariables.get(\"auctionId\"));",
-                  "pm.test(\"Nya auktionen finns i listan\", () => pm.expect(pm.response.json().some(a => a.id === id)).to.eql(true));"
+                  "pm.test(\"Nya auktionen finns i listan\", () => pm.expect(pm.response.json().some(a => a.id === id)).to.eql(true));",
+                  "pm.test(\"Listan innehåller bara pågående auktioner\", () => { const now = new Date(); pm.response.json().forEach(a => pm.expect(new Date(a.endTime) > now).to.eql(true)); });",
+                  "pm.test(\"Listan är sorterad på sluttid, den som slutar först först\", () => { const times = pm.response.json().map(a => new Date(a.endTime).getTime()); pm.expect(times).to.eql([...times].sort((x, y) => x - y)); });"
+                ]
+              }
+            }
+          ]
+        },
+                {
+          "name": "06b Lista avslutade auktioner",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=ended",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auctions"],
+              "query": [{ "key": "status", "value": "ended" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bara avslutade auktioner\", () => { const now = new Date(); pm.response.json().forEach(a => pm.expect(new Date(a.endTime) <= now).to.eql(true)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06c Lista med ogiltig status nekas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=banan",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auctions"],
+              "query": [{ "key": "status", "value": "banan" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06b Mina auktioner (säljare)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "auctions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel S1–S3: säljaren ser sin nya auktion, utan bud och utan vinnare.",
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get(\"auctionId\"));",
+                  "const row = pm.response.json().find(a => a.auctionId === id);",
+                  "pm.test(\"Min nya auktion finns i listan\", () => pm.expect(row).to.not.be.undefined);",
+                  "pm.test(\"Pågående, 0 bud och ingen vinnare\", () => { pm.expect(row.ended).to.eql(false); pm.expect(row.bidCount).to.eql(0); pm.expect(row.winnerId).to.eql(null); });"
                 ]
               }
             }
@@ -433,6 +519,34 @@
                   "pm.test(\"Aktuellt pris är högsta budet\", () => pm.expect(body.currentPrice).to.eql(100));",
                   "pm.test(\"Ingen vinnare före sluttid\", () => pm.expect(body.winnerId).to.eql(null));",
                   "pm.test(\"Budhistorik har ett bud\", () => pm.expect(body.bids.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+                {
+          "name": "09b Mina bud (köpare)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/bids",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me", "bids"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel M1–M4: köparen ser auktionen den budat på, och leder.",
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get(\"auctionId\"));",
+                  "const row = pm.response.json().find(a => a.auctionId === id);",
+                  "pm.test(\"Auktionen jag budat på finns i listan\", () => pm.expect(row).to.not.be.undefined);",
+                  "pm.test(\"Mitt högsta bud är 100 och jag leder\", () => { pm.expect(row.myHighestBid).to.eql(100); pm.expect(row.status).to.eql(\"Leading\"); pm.expect(row.ended).to.eql(false); });"
                 ]
               }
             }
@@ -579,6 +693,61 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14b Mina auktioner utan inloggning (nekas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "auctions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel S1: kräver inloggning.",
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+                {
+          "name": "14c Mina bud utan inloggning (nekas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/bids",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me", "bids"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Regel M1: kräver inloggning.",
                   "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
                 ]
               }

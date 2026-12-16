@@ -56,3 +56,35 @@
 - **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: _kör i Postman och fyll i_
 - **Automatiserat?** Ja – enhetstester för exakt vid, efter och strax före sluttiden; integrationstest `BidRepositoryTests.Create_ReturnsError_WhenAuctionHasEnded`. Gränsvärdet (exakt vid sluttiden) testas bara på enhetsnivå, eftersom tiden inte går att styra exakt i ett API-test.
 
+## TM-05: Mina auktioner visar egna auktioner och kräver inloggning
+
+- **Krav:** S1, S2, S3
+- **Förutsättningar:** Säljaren har skapat en auktion och är inloggad
+- **Testdata:** Auktionen från steg 05 i Postman-mappen "1 Happy path"
+- **Steg:**
+  1. POST /api/auth/login som säljaren
+  2. GET /api/users/me/auctions
+  3. DELETE /api/auth/login (logga ut)
+  4. GET /api/users/me/auctions igen
+- **Förväntat resultat:** Steg 2: 200 och den egna auktionen finns i listan med `ended: false`, `bidCount: 0` och `winnerId: null`. Steg 4: 401.
+- **Faktiskt resultat:** _kör i Postman och fyll i_
+- **Automatiserat?** Ja:
+  - API-test: Postman "06b Mina auktioner (säljare)" och "14b Mina auktioner utan inloggning (nekas)", körs i CI med Newman
+  - Enhetstester: `MyAuctionsTests` (regeln, inklusive gränsvärdet exakt vid sluttiden) och `MyAuctionsEndpointTests` (401 och 200 med mock)
+  - Integrationstest: `AuctionRepositoryTests.GetBySeller_ReturnsOnlyThatSellersAuctions_IncludingEnded`
+
+## TM-06: Överbjuden köpare ser status Outbid
+
+- **Krav:** M1–M4
+- **Förutsättningar:** En säljare och två köpare (A och B). En pågående auktion med sluttid långt fram, skapad av säljaren.
+- **Testdata:** A budar 100, B budar 150
+- **Steg:**
+  1. Logga in som A. POST /api/auctions/{id}/bids med `{"amount": 100}`
+  2. Logga in som B. POST /api/auctions/{id}/bids med `{"amount": 150}`
+  3. Logga in som A. GET /api/users/me/bids
+- **Förväntat resultat:** 200. Raden för auktionen har `myHighestBid: 100`, `highestBid: 150`, `status: "Outbid"`, `ended: false`. Svaret visar inte vem som bjöd 150.
+- **Faktiskt resultat:** 2026-12-16 (Albin): som förväntat, auktion 3 gav myHighestBid 100.00, highestBid 150.00, status Outbid.
+- **Status:** Godkänt
+- **Automatiserat?** Delvis:
+  - Enhetstest: `MyBidsTests.Summarize_IsOutbid_WhenActiveAndOtherBidIsHigher` (logiken isolerat)
+  - Inte i Postman/CI: kräver två köpare i följd, och happy path har bara en. Kandidat för automatisering genom att lägga till en andra köpare i collectionen.
