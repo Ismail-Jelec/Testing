@@ -31,10 +31,10 @@ Senaste CI-körningarna på `main` och PR-brancher: alla gröna (6/6).
 
 | # | Avvikelse / risk | Allvar | Påverkar |
 | --- | --- | --- | --- |
-| A1 | Bud efter auktionens sluttid godtas: `BidRepository.Create` kontrollerar bara att auktionen finns | Hög | Fel vinnare |
-| A2 | Negativa bud och 0 godtas | Hög | Budregler |
+| A1 | Bud efter auktionens sluttid godtas | Hög | Fel vinnare – **åtgärdad 14/12** (B5, B6), se TM-04 |
+| A2 | Negativa bud och 0 godtas | Hög | Budregler – **åtgärdad 14/12** (B3), se TM-02 |
 | A3 | Bud lägre än högsta bud godtas i API:et | Hög | Budregler – **åtgärdad 14/12** på `jele/budregler` (commit `2be645e`), se TM-01 |
-| A4 | Säljaren kan buda på sin egen auktion | Medel | Budregler |
+| A4 | Säljaren kan buda på sin egen auktion | Medel | Budregler – **åtgärdad 14/12** (B4), se TM-03 |
 | A5 | Utforskande Postman-testerna (mapp 2) har inga dokumenterade resultat | Medel | Testplan |
 | A6 | API-tester skriver testanvändare och auktioner till den delade databasen `user06` | Låg | Testdata |
 

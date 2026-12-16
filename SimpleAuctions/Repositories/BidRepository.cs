@@ -31,12 +31,18 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
+        // Regel B4 och B6 behöver auktionens säljare och sluttid.
+        int sellerId;
+        DateTimeOffset endTime;
         await using (var command = new MySqlCommand(
-            "SELECT id FROM auctions WHERE id = @id;", connection))
+            "SELECT seller_id, end_time FROM auctions WHERE id = @id;", connection))
         {
             command.Parameters.AddWithValue("@id", auctionId);
-            if (await command.ExecuteScalarAsync() is null)
+            await using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync())
                 return (null, "Auction not found.", false);
+            sellerId = reader.GetInt32("seller_id");
+            endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
         }
 
         // Regel B2: hämta nuvarande högsta bud (null om auktionen saknar bud).
@@ -49,11 +55,11 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
             highestBid = result is null or DBNull ? null : Convert.ToDecimal(result);
         }
 
-        string? error = BidRules.Validate(amount, highestBid);
+        var now = DateTimeOffset.UtcNow;
+        string? error = BidRules.Validate(amount, highestBid, sellerId, buyerId, endTime, now);
         if (error is not null)
             return (null, error, true);
 
-        var now = DateTimeOffset.UtcNow;
         await using var insert = new MySqlCommand("""
             INSERT INTO bids (amount, time, buyer_id, auction_id)
             VALUES (@amount, @time, @buyer, @auction);
