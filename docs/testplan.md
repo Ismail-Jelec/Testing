@@ -60,7 +60,7 @@ Se [observationer.md](observationer.md).
   - `!isAdmin` → `isAdmin`: upptäcktes av `Validate_ReturnsError_WhenUserIsNotAdmin` (rött). Testet fungerar.
   - `EndTime <= now` → `EndTime < now`: upptäcktes inte, alla tester gröna. Gränsvärdet "sluttid exakt nu" saknar test. Förslag: lägg till ett test där `EndTime == now`.
 - Säkerhetsrisk: inloggningen `POST /api/auth/login` har ingen begränsning av antal försök, så lösenord kan gissas obegränsat (brute force). Nu när API:et är publikt på Render är risken större. Åtgärd: lägg till rate limiting med ASP.NET Cores inbyggda `RateLimiter`, t.ex. max 5 försök per minut per IP.
-- Secrets:Render Deploy Hook ligger i GitHub Secrets (`RENDER_DEPLOY_HOOK_URL) och databasens connection string i Renders miljövariabler, aldrig i koden. Containern körs som icke-root-användare (`USER $APP_UID`).
+- Secrets: Render Deploy Hook ligger i GitHub Secrets (`RENDER_DEPLOY_HOOK_URL`) och databasens connection string i Renders miljövariabler, aldrig i koden. Containern körs som icke-root-användare (`USER $APP_UID`).
 - _fylls i mot slutet_
 
 ## 7. Paritet mellan regler, kod, tester och dokumentation
