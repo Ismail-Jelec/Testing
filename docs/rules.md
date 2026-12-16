@@ -25,6 +25,7 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 | R3 | Status: ej påbörjad / pågående / avslutad / avbruten – hur härleds den? | Att bestämma |
 | R4 | Sortering av aktiva auktioner (sluttid, pris, antal bud) | Att bestämma |
 | R5 | Filtrering (kategori, status) | Att bestämma |
+| R6 | Admin kan avbryta en pågående auktion. En avslutad eller redan avbruten auktion kan inte avbrytas. Svar: 401 om ej inloggad, 403 om ej admin, 404 om auktionen saknas, 400 om den redan är avslutad/avbruten. | Under arbete (branch `feature/admin-avbryt`) |
 
 ## Bud
 
