@@ -13,8 +13,8 @@
 - **Förväntat resultat:** 400 Bad Request, budet sparas inte
 - **Faktiskt resultat:**
   - 2026-12-14, före åtgärd: budet sparades (repository gav inget fel, så API:et svarar 201). Visat av integrationstestet `BidRepositoryTests.Create_ReturnsError_WhenAmountIsNotHigherThanHighestBid` som var rött (commit `66a4543`).
-  - Efter åtgärd (commit `2be645e`): _kör manuellt i Postman och fyll i_
-- **Status:** Ej godkänt före åtgärd. Efter åtgärd: _fyll i_
+  - Efter åtgärd (commit `2be645e`): budet nekas och sparas inte. Verifierat av de automatiserade testerna: enhetstestet `BidRulesTests.Validate_ReturnsError_WhenAmountIsNotHigherThanHighestBid` och integrationstestet `BidRepositoryTests.Create_ReturnsError_WhenAmountIsNotHigherThanHighestBid`. CI-körning #78 på `main` (commit `cac352a`, 2026-12-18) var grön. Kört manuellt i Postman 2026-12-18 (lokalt API, auktion 26 med högsta bud 100): bud 50 gav 400 "Bid must be higher than the current highest bid."
+- **Status:** Ej godkänt före åtgärd. Godkänt efter åtgärd (verifierat manuellt i Postman och automatiskt i CI).
 - **Automatiserat?** Ja:
   - Enhetstest: `SimpleAuctions.UnitTests/Rules/BidRulesTests.cs` (regeln isolerat, inklusive lika bud och inga bud)
   - Integrationstest: `SimpleAuctions.IntegrationTests/BidRepositoryTests.cs` (att lägre bud inte sparas i databasen)
@@ -29,7 +29,8 @@
   1. POST /api/auth/login med köparen
   2. POST /api/auctions/{id}/bids med testdata
 - **Förväntat resultat:** 400 Bad Request, budet sparas inte
-- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: _kör i Postman och fyll i_
+- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: 0 och −50 nekas. Verifierat av enhetstestet `BidRulesTests.Validate_ReturnsError_WhenAmountIsNotPositive` (båda värdena). CI-körning #78 på `main` (commit `cac352a`, 2026-12-18) var grön. Kört manuellt i Postman 2026-12-18 (lokalt API, auktion 26): både 0 och −50 gav 400 "Amount must be greater than zero."
+- **Status:** Godkänt efter åtgärd (verifierat manuellt i Postman och automatiskt i CI).
 - **Automatiserat?** Ja – enhetstest `Validate_ReturnsError_WhenAmountIsNotPositive`. Manuellt: Postman mapp 2, "Negativt bud"
 
 ## TM-03: Säljaren får inte buda på sin egen auktion
@@ -41,7 +42,8 @@
   1. POST /api/auth/login med säljaren
   2. POST /api/auctions/{egen auktion}/bids med testdata
 - **Förväntat resultat:** 400 Bad Request, budet sparas inte
-- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades (rött integrationstest, commit `60f4ba8`). Efter åtgärd: _kör i Postman och fyll i_
+- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades (rött integrationstest, commit `60f4ba8`). Efter åtgärd: säljarens bud nekas och sparas inte. Verifierat av enhetstestet `BidRulesTests.Validate_ReturnsError_WhenBuyerIsSeller` och integrationstestet `BidRepositoryTests.Create_ReturnsError_WhenBuyerIsSeller`. CI-körning #78 på `main` (commit `cac352a`, 2026-12-18) var grön. Kört manuellt i Postman 2026-12-18 (lokalt API, inloggad som säljaren av auktion 26): bud 200 gav 400 "Seller cannot bid on their own auction."
+- **Status:** Godkänt efter åtgärd (verifierat manuellt i Postman och automatiskt i CI).
 - **Automatiserat?** Ja – enhetstest `Validate_ReturnsError_WhenBuyerIsSeller`, integrationstest `BidRepositoryTests.Create_ReturnsError_WhenBuyerIsSeller`
 
 ## TM-04: Bud vid eller efter sluttiden nekas
@@ -53,7 +55,8 @@
   1. Skapa en auktion som slutar om 1 minut och vänta tills den har slutat
   2. POST /api/auctions/{id}/bids med testdata
 - **Förväntat resultat:** 400 Bad Request, budet sparas inte
-- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: _kör i Postman och fyll i_
+- **Faktiskt resultat:** 2026-12-14, före åtgärd: budet sparades. Efter åtgärd: bud exakt vid och efter sluttiden nekas, bud en sekund före godtas. Verifierat av enhetstesterna `Validate_ReturnsError_WhenBidArrivesExactlyAtEndTime`, `Validate_ReturnsError_WhenAuctionHasEnded` och `Validate_ReturnsNull_WhenBidArrivesJustBeforeEndTime` samt integrationstestet `BidRepositoryTests.Create_ReturnsError_WhenAuctionHasEnded`. CI-körning #78 på `main` (commit `cac352a`, 2026-12-18) var grön. Kört manuellt i Postman 2026-12-18 (lokalt API, auktion 24 efter sluttiden): bud 300 gav 400 "Auction has ended."
+- **Status:** Godkänt efter åtgärd (verifierat manuellt i Postman och automatiskt i CI).
 - **Automatiserat?** Ja – enhetstester för exakt vid, efter och strax före sluttiden; integrationstest `BidRepositoryTests.Create_ReturnsError_WhenAuctionHasEnded`. Gränsvärdet (exakt vid sluttiden) testas bara på enhetsnivå, eftersom tiden inte går att styra exakt i ett API-test.
 
 ## TM-05: Mina auktioner visar egna auktioner och kräver inloggning
@@ -67,7 +70,8 @@
   3. DELETE /api/auth/login (logga ut)
   4. GET /api/users/me/auctions igen
 - **Förväntat resultat:** Steg 2: 200 och den egna auktionen finns i listan med `ended: false`, `bidCount: 0` och `winnerId: null`. Steg 4: 401.
-- **Faktiskt resultat:** _kör i Postman och fyll i_
+- **Faktiskt resultat:** Steg 2 gav 200 med den egna auktionen (`ended: false`, `bidCount: 0`, `winnerId: null`), steg 4 gav 401. Verifierat av Postman-testerna "06b Mina auktioner (säljare)" och "14b Mina auktioner utan inloggning (nekas)", som körs med Newman i CI. CI-körning #78 på `main` (commit `cac352a`, 2026-12-18) var grön.
+- **Status:** Godkänt (kört manuellt i Postman 2026-12-18 och verifierat automatiskt i CI).
 - **Automatiserat?** Ja:
   - API-test: Postman "06b Mina auktioner (säljare)" och "14b Mina auktioner utan inloggning (nekas)", körs i CI med Newman
   - Enhetstester: `MyAuctionsTests` (regeln, inklusive gränsvärdet exakt vid sluttiden) och `MyAuctionsEndpointTests` (401 och 200 med mock)
