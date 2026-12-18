@@ -31,14 +31,14 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 
 | ID | Regel | Status |
 |---|---|---|
-| B1 | Giltigt första bud: minst startpriset? | Att bestämma |
+| B1 | Ett första bud godtas om det är större än 0 (B3). Startpriset (funktion 6) används **inte** som minsta första bud. | Ej implementerad – känd begränsning |
 | B2 | Ett bud måste vara **högre än** nuvarande högsta bud. Ett bud lika med högsta bud nekas. Saknar auktionen bud godtas budet (se B1 för minsta första bud). | Implementerad: `BidRules` + `BidRepository.Create` |
 | B3 | Beloppet måste vara **större än 0** och ha högst två decimaler. 0 och negativa belopp nekas med 400. | Implementerad: `BidRules.Validate(amount)` |
 | B4 | Säljaren får **inte** buda på sin egen auktion. Bud från säljaren nekas med 400 och sparas inte. | Implementerad: `BidRules` + `BidRepository.Create` |
 | B5 | Ett bud som kommer **exakt vid sluttiden** är **inte** giltigt. Auktionen räknas som avslutad från och med sluttiden (samma som `ended` i GET auktion). | Implementerad: `BidRules` + `BidRepository.Create` |
-| B6 | Bud på en **avslutad** auktion nekas med 400 och sparas inte. (Avbruten auktion: kommer med admin-funktionen.) | Implementerad: `BidRules` + `BidRepository.Create` |
-| B7 | Får man höja sitt eget högsta bud? | Att bestämma |
-| B8 | Minsta höjning jämfört med högsta bud (t.ex. 10 kr) | Att bestämma |
+| B6 | Bud på en **avslutad** auktion nekas med 400 och sparas inte. Bud på en **avbruten** auktion (R6) nekas inte än – känd begränsning. | Implementerad för avslutad auktion: `BidRules` + `BidRepository.Create` |
+| B7 | En köpare får höja sitt eget högsta bud, så länge det nya budet följer B2. | Implementerad (ingen spärr i `BidRules`) |
+| B8 | Ingen minsta höjning utöver B2: varje bud som är högre än högsta budet godtas (minsta steg 0,01 kr enligt B3). | Bestämd – ingen extra regel |
 
 ### Gränsfall för B2
 
@@ -54,10 +54,10 @@ Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
 
 | ID | Regel | Status |
 |---|---|---|
-| V1 | Vinnare = högsta giltiga bud vid sluttid | Att bestämma |
-| V2 | Inga bud → ingen vinnare | Att bestämma |
-| V3 | Lika bud → först inkomna vinner? | Att bestämma |
-| V4 | Samtidiga bud – hur hanteras de? | Att bestämma |
+| V1 | Vinnaren är köparen med högsta budet när auktionen är avslutad (nu ≥ sluttid). Visas som `winnerId` i GET auktion och i mina auktioner. | Implementerad: `AuctionEndpoints.GetAuctionByIdAsync`, `MyAuctions` (S5) |
+| V2 | Inga bud → ingen vinnare (`winnerId` är `null`). | Implementerad – testas i `MyAuctionsTests.Summarize_IncludesAuctionWithoutBids` |
+| V3 | Lika bud kan inte uppstå, eftersom ett bud lika med högsta budet nekas (B2). Det först inkomna budet står kvar. | Implementerad via B2 |
+| V4 | Samtidiga bud hanteras inte. Två anrop kan läsa samma högsta bud och båda godtas. Åtgärd: transaktion eller låsning i databasen. | Ej hanterat – kvarvarande risk |
 
 ## Avgränsningar
 
