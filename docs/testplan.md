@@ -10,7 +10,7 @@
 | Åtkomst utan inloggning/admin | Säkerhet | Hög | API |
 | Fel vinnare vid sluttid / lika bud | Kärnregel | Hög | Enhet + integration |
 | Data sparas/hämtas fel i databasen | Dataintegritet | Medel | Integration |
-| _fyll på…_ | | | |
+| Auktion avbryts av icke-admin, eller avslutad auktion avbryts (R6) | Säkerhet, behörighet | Hög | Enhet + integration + manuellt (TM-07) |
 
 ## 2. Testnivåer och motivering
 
@@ -25,7 +25,7 @@
 
 - Gemensam utvecklingsdatabas: `user06` på skolans MySQL-server
 - Separat testdatabas: `user06_test` (eller lokal Docker-MySQL), återställs före varje integrationstest av `TestDatabaseFixture`
-- Testanvändare: _t.ex. seller@test.se, buyer@test.se, admin@test.se_
+- Testanvändare: skapas via `POST /api/users` i Postman-collectionen. För R6 (TM-07): `admin-ayaan@test.se` (id 15, finns i `admins`) och `saljare-ayaan@test.se` (id 16)
 - CI: GitHub Actions med MySQL-service
 
 ## 4. Resultat
@@ -70,7 +70,10 @@ Se [observationer.md](observationer.md).
   - `EndTime <= now` → `EndTime < now`: upptäcktes inte först, alla tester gröna. Åtgärd: lade till `Validate_ReturnsError_WhenAuctionEndsExactlyNow`. Ny feländring: testet blev rött (34 tester, 1 misslyckat). Felet upptäcks nu.
 - Säkerhetsrisk: inloggningen `POST /api/auth/login` har ingen begränsning av antal försök, så lösenord kan gissas obegränsat (brute force). Nu när API:et är publikt på Render är risken större. Åtgärd: lägg till rate limiting med ASP.NET Cores inbyggda `RateLimiter`, t.ex. max 5 försök per minut per IP.
 - Secrets: Render Deploy Hook ligger i GitHub Secrets (`RENDER_DEPLOY_HOOK_URL`) och databasens connection string i Renders miljövariabler, aldrig i koden. Containern körs som icke-root-användare (`USER $APP_UID`).
-- _fylls i mot slutet_
+- Avbruten auktion (R6): visas fortfarande i `GET /api/auctions` och kan få bud. Listning och budgivning kontrollerar inte `auction_cancellations`, och inget test går över gränsen mellan funktionerna. Upptäcktes manuellt mot det driftsatta API:t (auktion 7).
+- TM-07 är manuellt: admin skapas med SQL och det finns inget API för det. Kan automatiseras genom att lägga in en admin i testdatan.
+- Drift: deploy går direkt till produktion utan staging-miljö, och databasändringar görs manuellt i `user06` utan migreringar. Deploy-jobbet väntar en fast tid (120 s) innan verifiering. Render Free plan somnar vid inaktivitet, så första anropet kan ta upp till en minut.
+- Testdata: manuella tester och API-tester skriver till den delade databasen `user06`, så testdata blandas med övrig data.
 
 ## 7. Paritet mellan regler, kod, tester och dokumentation
 
