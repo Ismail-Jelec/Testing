@@ -36,7 +36,7 @@ export TEST_DB_CONNECTION="Server=77.42.0.155;Port=3366;Database=user06_test;Use
 dotnet test SimpleAuctions.IntegrationTests
 ```
 
-**CI:** `.github/workflows/ci.yml` körs vid push och pull request mot `main`. Tre jobb körs parallellt:
+**CI:** `.github/workflows/ci.yml` körs vid push och pull request mot `main`. Tre kontrolljobb körs parallellt, och därefter `deploy`:
 
 - `build-and-test`: bygger och kör enhets-, integrations- och API-tester mot en MySQL-container. Testresultaten laddas upp som artefakten `testresultat`.
 - `dependency-gate`: kontrollerar alla NuGet-paket, även indirekta, mot kända sårbarheter. Regel: leveransen stoppas om något paket har en sårbarhet med allvarlighetsgrad High eller Critical. Rapporten sparas som artefakten `beroenderapport`.
@@ -55,7 +55,7 @@ dotnet test SimpleAuctions.IntegrationTests
 | `SimpleAuctions/Endpoints/` | HTTP, session, grundvalidering och svar |
 | `SimpleAuctions/Repositories/` | Parameteriserad SQL och mappning från MySQL |
 | `SimpleAuctions/Rules/BidRules.cs` | Budregler som kan testas utan databas |
-| `Database/script.sql` | Databas och tre tabeller |
+| `Database/script.sql` | Databas och fem tabeller |
 | `SimpleAuctions.UnitTests/` | Enhetstester (xUnit, NSubstitute) |
 | `SimpleAuctions.IntegrationTests/` | Integrationstester mot testdatabas |
 | `postman/` | Postman-collection för manuella och automatiserade API-tester |
