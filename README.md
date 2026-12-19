@@ -69,7 +69,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | Tabell | Kolumner |
 | --- | --- |
 | users | id, email (unik), password_hash |
-| auctions | id, name, end_time, seller_id |
+| auctions | id, name, end_time, seller_id, category, description, start_price |
 | bids | id, amount, time, buyer_id, auction_id |
 | admins | user_id |
 | auction_cancellations | auction_id, cancelled_at, cancelled_by |
@@ -80,7 +80,8 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 - Alla tider lagras i UTC. Skicka `endTime` som ISO 8601 med `Z` eller explicit offset.
 - Säljare och köpare tas från sessionen. Budets tid sätts av servern.
 - Auktionens status härleds från tiden.
-- Det finns inga startpriser, reservationspriser, dolda bud, ändrings-/raderingsfunktioner eller alternativa auktionstyper.
+- Auktioner kan ha kategori (standard "Övrigt"), beskrivning (max 1000 tecken) och startpris (0 eller mer). Startpriset sparas och visas, men används inte i budreglerna än.
+- Det finns inga reservationspriser, dolda bud, ändrings-/raderingsfunktioner eller alternativa auktionstyper.
 - En användare är admin om den finns i tabellen `admins`. Admin skapas med SQL och kan avbryta pågående auktioner.
 
 `GET /api/auctions/{id}` visar även `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet och vinnare är `null` före avslut eller om bud saknas. Dessa värden lagras inte separat.
@@ -94,7 +95,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | POST | /api/auth/login | Logga in |
 | GET | /api/auth/login | Kontrollera inloggning |
 | DELETE | /api/auth/login | Logga ut |
-| GET | /api/auctions | Lista auktioner |
+| GET | /api/auctions | Lista pågående auktioner, den som slutar först överst. `?status=ended` visar avslutade (senast avslutad först), annan status ger 400. `?category=` filtrerar på kategori (skiftlägesokänsligt) |
 | GET | /api/auctions/{id} | Visa auktion, bud och resultat |
 | POST | /api/auctions | Skapa auktion |
 | GET | /api/auctions/{id}/bids | Visa öppna bud |
@@ -112,8 +113,10 @@ Exempel på request bodies:
 Samma format används för registrering och inloggning.
 
 ```json
-{ "name": "En gammal synt", "endTime": "2030-01-01T12:00:00Z" }
+{ "name": "En gammal synt", "endTime": "2030-01-01T12:00:00Z", "category": "Musik", "description": "Fungerar fint", "startPrice": 500 }
 ```
+
+`category`, `description` och `startPrice` är frivilliga.
 
 ## Avgränsning
 
