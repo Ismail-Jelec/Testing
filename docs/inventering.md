@@ -85,3 +85,22 @@ Senaste CI-körningarna på `main` och PR-brancher: alla gröna (6/6).
 4. Deploy till molntjänst och verifiering av driftsatt API.
 5. Testplan, observationer och testmanus ifyllda.
 6. Avsiktlig feländring, AI-paritetsexempel, säkerhetsrisk.
+
+## 9. Uppföljning 20 december
+
+Avsnitt 1–8 är läget den 14 december och lämnas oförändrade. Så här har punkterna som saknades åtgärdats:
+
+| Från inventeringen | Status 20/12 |
+| --- | --- |
+| Sortering av aktiva auktioner (avsnitt 2) | **Åtgärdad:** sorteras på sluttid, se R4 |
+| Filtrera på kategori/status (avsnitt 2) | **Åtgärdad:** `?status=` och `?category=`, se R5 |
+| Beskrivning och startpris (avsnitt 2) | **Åtgärdad:** kolumnerna `category`, `description` och `start_price` i `auctions`, se R1 |
+| Admin-åtgärd (avsnitt 2) | **Åtgärdad:** `POST /api/auctions/{id}/cancel` med tabellerna `admins` och `auction_cancellations`, se R6 och TM-07 |
+| Deploy till molntjänst (avsnitt 4) | **Åtgärdad:** Docker-container på Render, jobbet `deploy` körs efter gröna kontroller vid merge till `main` |
+| Secrets för driftmiljö (avsnitt 4) | **Åtgärdad:** Deploy Hook i GitHub Secrets, connection string som miljövariabel i Render |
+| Identifierad säkerhetsrisk (avsnitt 4) | **Åtgärdad:** brute force mot inloggningen, se testplanen avsnitt 6 |
+| Dokumenten var mallar (avsnitt 5) | **Åtgärdad:** `rules.md`, testplan, observationer, testmanus och arbetsfördelning är ifyllda |
+| README saknar deploy-adress (avsnitt 5) | **Åtgärdad** |
+| A5: utforskande tester utan dokumenterade resultat (avsnitt 3) | **Åtgärdad:** resultat i `testmanus.md` (TM-01 till TM-07) och `observationer.md` |
+
+Kvarstående teknisk skuld: `UserRepository` saknar interface, testdata skrivs till den delade databasen `user06` (A6), och en avbruten auktion visas fortfarande i listningen och kan få bud. Se testplanen avsnitt 6.

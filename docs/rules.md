@@ -10,19 +10,20 @@ Produkter/tjänster som auktioneras: begagnade varor (t.ex. elektronik, fordon o
 
 | ID | Regel | Status |
 |---|---|---|
-| A1 | Vem får registrera sig? | Att bestämma |
-| A2 | Vem får skapa auktioner? | Att bestämma |
+| A1 | Vem som helst får registrera sig med en giltig e-postadress (max 254 tecken) och ett lösenord (1–128 tecken). E-postadressen måste vara unik, annars 409. | Implementerad: `UserEndpoints` (`POST /api/users`) |
+| A2 | Endast inloggade användare får skapa auktioner. Säljaren tas från sessionen. Ej inloggad ger 401. | Implementerad: `AuctionEndpoints` (`POST /api/auctions`) |
 | A3 | Endast admin får avbryta en auktion. | Implementerad: `AdminEndpoints.CancelAuctionAsync` (403 om ej admin) |
 | A4 | En användare är admin om den finns i tabellen `admins`. Admin skapas med SQL, det finns inget API för att bli admin. | Implementerad: `CancellationRepository.IsAdmin`. Ändrad från `users.is_admin` till egen tabell för att inte krocka med andras ändringar i `users` |
+
 ## Auktioner
 
 | ID | Regel | Status |
 |---|---|---|
-| R1 | Obligatoriska fält: namn, beskrivning, startpris, sluttid, kategori | Att bestämma |
-| R2 | Sluttid måste ligga i framtiden (minst X minuter?) | Att bestämma |
-| R3 | Status: ej påbörjad / pågående / avslutad / avbruten – hur härleds den? | Att bestämma |
-| R4 | Sortering av aktiva auktioner (sluttid, pris, antal bud) | Att bestämma |
-| R5 | Filtrering (kategori, status) | Att bestämma |
+| R1 | Obligatoriskt: namn (1–200 tecken) och sluttid. Valfritt: kategori (standard "Övrigt", max 50 tecken), beskrivning (max 1000 tecken) och startpris (0 eller mer, standard 0). Felaktiga värden ger 400. | Implementerad: `AuctionEndpoints` (`POST /api/auctions`) |
+| R2 | Sluttiden måste ligga efter nuvarande tid, annars 400. Det finns ingen minsta tid i förväg. | Implementerad: `AuctionEndpoints` (`POST /api/auctions`) |
+| R3 | Status härleds från tiden: pågående om nu < sluttid, avslutad om nu ≥ sluttid. "Ej påbörjad" finns inte, eftersom databasen saknar starttid. Avbruten sparas i `auction_cancellations` (R6) men visas inte i listningen än. | Implementerad för pågående och avslutad. Avbruten i listningen: känd begränsning |
+| R4 | Aktiva auktioner sorteras på sluttid, den som slutar först överst. Avslutade (`?status=ended`) sorteras med den senast avslutade först. | Implementerad: `AuctionListing` |
+| R5 | `GET /api/auctions?status=active\|ended` (standard `active`, annan status ger 400) och `?category=` (skiftlägesokänsligt). | Implementerad: `AuctionListing`, `AuctionEndpoints.ListAuctionsAsync` |
 | R6 | Admin kan avbryta en pågående auktion. En avslutad eller redan avbruten auktion kan inte avbrytas. Svar: 401 om ej inloggad, 403 om ej admin, 404 om auktionen saknas, 400 om den redan är avslutad/avbruten. | Implementerad: `POST /api/auctions/{id}/cancel`, `AuctionCancellation.Validate`, `CancellationRepository`. Se TM-07 |
 
 ## Bud
@@ -65,12 +66,12 @@ Produkter/tjänster som auktioneras: begagnade varor (t.ex. elektronik, fordon o
 
 | ID | Regel | Status |
 |---|---|---|
-| M1 | `GET /api/users/me/bids` kräver inloggning, annars 401 | Implementeras |
-| M2 | Listan visar varje auktion där användaren lagt minst ett bud, en gång per auktion, även avslutade | Implementeras |
-| M3 | Per auktion visas: id, namn, sluttid, om den är avslutad, mitt högsta bud och auktionens högsta bud | Implementeras |
-| M4 | Status: pågående och mitt bud högst → `Leading`. Pågående och annans bud högre → `Outbid`. Avslutad och mitt bud högst → `Won`. Avslutad och annans bud högre → `Lost`. | Implementeras |
-| M5 | En auktion räknas som avslutad när nuvarande tid är lika med eller senare än sluttiden (samma som `GET /api/auctions/{id}`) | Implementeras |
-| M6 | Sorteras på sluttid, den som slutar först överst | Implementeras |
+| M1 | `GET /api/users/me/bids` kräver inloggning, annars 401 | Implementerad |
+| M2 | Listan visar varje auktion där användaren lagt minst ett bud, en gång per auktion, även avslutade | Implementerad |
+| M3 | Per auktion visas: id, namn, sluttid, om den är avslutad, mitt högsta bud och auktionens högsta bud | Implementerad |
+| M4 | Status: pågående och mitt bud högst → `Leading`. Pågående och annans bud högre → `Outbid`. Avslutad och mitt bud högst → `Won`. Avslutad och annans bud högre → `Lost`. | Implementerad |
+| M5 | En auktion räknas som avslutad när nuvarande tid är lika med eller senare än sluttiden (samma som `GET /api/auctions/{id}`) | Implementerad |
+| M6 | Sorteras på sluttid, den som slutar först överst | Implementerad |
 
 ## Mina auktioner (funktion 7, Abdimajid)
 
