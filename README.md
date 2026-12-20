@@ -25,7 +25,7 @@ Från repots rotmapp:
 | --- | --- | --- | --- |
 | Enhetstester (xUnit + NSubstitute) | `SimpleAuctions.UnitTests` | `dotnet test SimpleAuctions.UnitTests` | Ingenting |
 | Integrationstester (xUnit + MySQL) | `SimpleAuctions.IntegrationTests` | `dotnet test SimpleAuctions.IntegrationTests` | En testdatabas, se nedan |
-| API-tester (Postman/Newman) | `postman/auktions-api.postman_collection.json` | `newman run postman/auktions-api.postman_collection.json --folder "1. Happy path"` | API igång |
+| API-tester (Postman/Newman) | `postman/SimpleAuctions.postman_collection.json` | `newman run postman/SimpleAuctions.postman_collection.json --folder "1 Happy path (kör i ordning)"` | API igång |
 
 `dotnet test` utan argument kör både enhets- och integrationstester.
 
