@@ -1,12 +1,10 @@
 # Krav och auktionsregler
 
-> Fyll i tillsammans i gruppen **innan** reglerna implementeras. Varje regel får ett ID (R1, R2 …) som testerna hänvisar till.
-
 ## Auktionstyp
 
-Vald typ: **Engelsk auktion (stigande)** – _ändra om gruppen väljer annat_
+Vald typ: **Engelsk auktion (stigande)**
 
-Produkter/tjänster som auktioneras: _t.ex. begagnad elektronik_
+Produkter/tjänster som auktioneras: begagnade varor (t.ex. elektronik, fordon och musikinstrument)
 
 ## Användare och behörighet
 
